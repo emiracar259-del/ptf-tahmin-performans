@@ -1,64 +1,75 @@
-# PTF Tahmin Performansı
+# PTF tahmin karnesi
 
-Türkiye gün öncesi piyasası (GÖP) için geliştirdiğim saatlik **Piyasa Takas Fiyatı (PTF)** tahmin modellerinin geçmiş performansı.
+Türkiye gün öncesi piyasasının saatlik fiyatını (PTF, Piyasa Takas Fiyatı) piyasa açıklamadan yaklaşık 20 saat önce tahmin eden modelimin herkese açık, her gün güncellenen karnesi.
 
-🔗 **Canlı sayfa:** https://emiracar259-del.github.io/ptf-tahmin-performans/
+**Site: https://emiracar259-del.github.io/ptf-tahmin-performans/**
 
-Bu depo yalnızca sonuçları içerir: tarih, saat, gerçekleşen PTF ve modellerin o saat için ürettiği tahmin. Model kodu, değişkenler ve eğitim verisi ayrı ve kapalı bir depoda tutulur. Sayfada yalnızca fiyatı açıklanmış günler yer alır; gelecek günlerin tahmini yayınlanmaz.
+[![Tahmin ve gerçekleşen fiyat, 24 Aralık 2026](assets/onizleme-v2.png)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
 
-## Sonuçlar (12 aylık walk-forward test, 01.10.2025 – 30.09.2026)
+> **In English:** Public track record of my hourly day-ahead electricity price forecasts for the Turkish market (EPİAŞ). Forecasts are made two days ahead, about 20 hours before the prices are published. Mean absolute error over a 12-month walk-forward test is 302 TL/MWh, 45% below a naive benchmark. A SHA-256 commitment of each new forecast is published before the auction and opened once prices are known. Results only; model code and features are not shared.
 
-| Model | MAE (TL/MWh) | Naif tahmine göre |
+## Sonuçlar
+
+12 aylık test, 1 Aralık 2025 – 30 Kasım 2026. Bu dönemde fiyatın ortalaması 2.208 TL/MWh.
+
+| Aşama | Ortalama sapma (TL/MWh) | Naif yönteme göre |
 |---|---:|---:|
-| D+1 (naif: bilinen son günün fiyatını tekrarlar) | 506,7 | — |
-| Model 1: geçmiş fiyat + takvim | 358,9 | −%29 |
-| Model 3: + kendi talep, rüzgâr ve güneş tahminleri | 302,0 | −%40 |
-| ANA: + barajlı üretim bilgisi ve tavan/taban sınıflandırıcısı | 294,7 | −%42 |
-| YD3 | 284,6 | −%44 |
-| ANA k6 nb | 283,6 | −%44 |
-| YD3 nb | 282,0 | −%44 |
-| **Ana model (ANA k6 nb + YD3 nb ortalaması)** | **280,9** | **−%45** |
+| Naif yöntem: bilinen son günün fiyatını tekrarlar | 553,1 | |
+| İlk model: geçmiş fiyat, takvim, tatiller | 393,3 | −%28,9 |
+| Hava ve talep: kendi talep, rüzgâr ve güneş tahminlerimiz | 326,8 | −%40,9 |
+| Tavan ve 0 TL saatlerine ayrı sınıflandırıcı | 321,6 | −%41,9 |
+| İki modelin ortalaması | 306,8 | −%44,5 |
+| **Bugünkü model: dört modelin ortalaması** | **302,3** | **−%45,3** |
 
-MAE: saatlik ortalama mutlak hata. Model 14.10.2026'dan beri her gün otomatik olarak canlı çalışıyor.
+Bugünkü model 17 Kasım 2026'dan beri canlı çalışıyor. Güncel canlı sonuçlar sitede.
 
-## Tahmin kurgusu
+## Sitede neler var?
 
-- Model her gün **17.30'da** çalışır ve **D+2 gününün saatlik PTF tahminini** (24 saat, tek seferde) üretir. Örneğin 27 Ekim 17.30'da 29 Ekim'in tahmini yapılır.
-- Test **walk-forward**'dur: model her gün yalnızca geçmiş veriyle yeniden eğitilir, ertesi tahmini üretir. Rastgele bölme kullanılmaz. Her değişken için "tahmin anında biliniyor muydu?" kuralı uygulanır.
-- İyileşmeler Diebold-Mariano testiyle kontrol edilir; naif tahmin her zaman kıyas tabanıdır.
+- Gün gün tahmin ile gerçekleşen fiyat
+- Modele karşı oyun: bir günün fiyat eğrisini siz çizin, modelle karşılaştırın
+- Son bir yılın her saati tek resimde
+- Aynı tahminin bir bataryaya kazandıracağı gelir
+- Her akşam yayımlanan tahmin mührü
 
-## Modellerin genel mantığı
+## Tahmin nasıl yapılıyor?
 
-- **Model 1 (ilk model):** Yalnızca tahmin anında bilinen geçmiş fiyatları, takvimi (saat, haftanın günü, ay), resmi tatil / arife / idari izin bilgisini ve o günün azami fiyatını (tavan) kullanır. Fiyatı doğrudan değil, tavana oranı olarak öğrenir; böylece tavan değiştiğinde de tutarlı kalır. LightGBM, XGBoost ve XGBoost-AFT'nin ortalamasıdır. Naif tahmine göre hatayı %29 azaltır; sonraki her model bunun üzerine kuruldu.
-- **Model 3:** Model 1'e D+1 plan verileri ile kendi talep, rüzgâr ve güneş tahminlerimizden türetilen net yük eklendi. Model 1 ve Model 3'te sınıflandırıcı yoktur.
+- Model her akşam 17.35'te çalışır ve iki gün sonrasının 24 saatini tahmin eder. 22 Aralık akşamı 24 Aralık tahmin edilir, piyasa o günün fiyatını 23 Aralık 14.00'te açıklar.
+- Talep, rüzgâr ve güneş üretimi için ayrı tahminler üretilir. Fiyat modeli bunların üzerine kurulur.
+- LightGBM, XGBoost ve sansürlü regresyon (AFT) kullanan dört fiyat modelinin ortalaması alınır. Tavan ve 0 TL saatlerine ayrı bir sınıflandırıcı karar verir.
+- Test walk-forward kurgusuyla yapılır: model her gün yalnız o güne kadarki veriyle yeniden eğitilir. İyileşmeler Diebold-Mariano testiyle sınanır.
 
-- **Alt modeller:** Talep, rüzgâr ve güneş üretimi için ayrı tahmin modelleri var. Bunların walk-forward tahminleri ana fiyat modeline girdi oluyor; böylece fiyat modeli alt modellerin hatalarını da öğreniyor.
-- **ANA:** Fiyat modeli ve tavan/taban saatleri için ayrı bir sınıflandırıcıdan oluşan temel yapı. Sınıflandırıcı bir saatin tavana ya da 0 TL'ye vurma olasılığını verir; olasılık %50'yi geçerse o fiyat, geçmezse üç modelin ortalaması kullanılır. ANA ve sonraki bütün modeller bu sınıflandırıcıyı içerir. Sınıflandırıcının etkisi en net tavan saatlerinde görülür: 12 aylık testte gerçekleşen 1.005 tavan saatinden Model 3 200'ünü, ANA 714'ünü yakaladı. **k6** yenilenmiş alt modellerle çalışan sürümü.
-- **YD3:** Arz tarafını ayrıca modelleyen yapı. ANA modeline kıyasla **barajlı üretimin yüksek olduğu günleri** daha iyi yakalar.
-- **nb:** Fiyat ile yük arasındaki yakın geçmiş ilişkisinden ve GÖP teklif yapısından türetilen sinyallerin eklendiği sürüm.
-- **Ana model:** ANA k6 nb ile YD3 nb'nin ortalaması. İki modelin hataları farklı günlerde yoğunlaştığı için ortalama ikisinden de daha iyi sonuç veriyor.
+## Tahmin mührü
 
-**Kullanılan yöntemler:** LightGBM, XGBoost, XGBoost-AFT (sansürlü regresyon, tavan/taban saatleri için), sınıflandırıcı + regresyon birleşimi, ensemble.
+Tahminin sonradan değiştirilmediğini herkes kontrol edebilsin diye her akşam yeni tahminin SHA-256 özeti `data/muhur.json` dosyasına yazılır. Fiyat açıklanınca özetin alındığı metin de aynı satıra eklenir. Metin şu biçimdedir: `tarih|rastgele anahtar|24 saatlik tahmin`.
 
-## Veri kaynakları
+Site bu kontrolü tarayıcıda yapar. Kendiniz denemek isterseniz:
 
-- [EPİAŞ Şeffaflık Platformu](https://seffaflik.epias.com.tr/): PTF ve piyasa verileri
-- RİTM: rüzgâr ve güneş üretim verileri
-- [Open-Meteo](https://open-meteo.com/): 81 il için geçmiş hava **tahminleri** (gerçekleşen hava değil, tahmin anında bilinen tahmin)
+```bash
+python3 -c "
+import json, hashlib
+for m in json.load(open('data/muhur.json'))['muhurler']:
+    if m.get('metin'):
+        print(m['gun'], hashlib.sha256(m['metin'].encode()).hexdigest() == m['ozet'])
+"
+```
 
-## Depo içeriği
+Özetin ne zaman yayımlandığı dosyanın [commit geçmişinde](https://github.com/emiracar259-del/ptf-tahmin-performans/commits/main/data/muhur.json) görülür.
+
+## Veri
 
 | Dosya | İçerik |
 |---|---|
-| `index.html`, `assets/` | Performans sayfası (Chart.js) |
-| `data/ptf.json` | 01.10.2025'ten bugüne saatlik gerçekleşen PTF ve model tahminleri |
+| `data/ptf.json` | 1 Aralık 2025'ten bugüne saatlik gerçekleşen PTF ve tahminler. `bas` ilk gün, `gun` gün sayısı, `seri` altında her model için gün × 24 değer |
+| `data/muhur.json` | Tahmin mühürleri |
 
-`data/ptf.json` yapısı: `bas` ilk gün, `gun` gün sayısı, `seri.<model>` saatlik değerler (gün × 24, eksik saat `null`), `kaynak` her gün için `t` = walk-forward test, `g` = geriye dönük doldurma, `c` = canlı.
+`kaynak` alanında her gün için bir harf vardır: `t` test, `c` canlı, `g` sonradan hesaplandı. Canlı karneye yalnız `c` günleri girer.
 
-## Not
+Kaynaklar: [EPİAŞ Şeffaflık Platformu](https://seffaflik.epias.com.tr/), RİTM, [Open-Meteo](https://open-meteo.com/).
 
-Bu sayfa bir model performans vitrinidir; yatırım veya ticaret tavsiyesi değildir.
+## Kullanım
 
----
+Bu depo yalnız sonuçları içerir. Model kodu, değişkenler ve eğitim verisi paylaşılmaz. Tahmin sonuçlarını kaynak göstererek kullanabilirsiniz. Gerçekleşen fiyatların kaynağı EPİAŞ'tır. Sitedeki Archivo yazı tipi SIL Open Font License ile dağıtılır.
+
+İçerik yatırım ya da ticaret tavsiyesi değildir.
 
 Emirhan Acar · [LinkedIn](https://www.linkedin.com/in/emirhan-acar-87893a246)

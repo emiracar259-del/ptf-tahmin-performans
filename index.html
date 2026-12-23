@@ -3,126 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PTF Tahmin Performansı</title>
-<meta name="description" content="Türkiye gün öncesi piyasası saatlik PTF tahmin modelinin geçmiş performansı: tahmin ve gerçekleşen fiyat karşılaştırması.">
-<meta property="og:title" content="PTF Tahmin Performansı">
-<meta property="og:description" content="Türkiye gün öncesi piyasası saatlik PTF tahmin modelinin geçmiş performansı: tahmin ve gerçekleşen fiyat karşılaştırması.">
+<title>PTF tahmin karnesi</title>
+<meta name="description" content="Türkiye elektrik piyasasında saatlik PTF'yi, piyasa açıklamadan yaklaşık 20 saat önce tahmin eden modelin her gün güncellenen açık karnesi. Modele karşı oynayabilir, bir yılı saat saat gezebilirsiniz.">
+<meta property="og:title" content="PTF tahmin karnesi · Emirhan Acar">
+<meta property="og:description" content="Elektriğin yarınki fiyatını piyasa açıklamadan yaklaşık 20 saat önce yazan model. Açık karne, her gün güncel. Modele karşı oynayın.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://emiracar259-del.github.io/ptf-tahmin-performans/">
-<meta property="og:image" content="https://emiracar259-del.github.io/ptf-tahmin-performans/assets/onizleme.png">
+<meta property="og:image" content="https://emiracar259-del.github.io/ptf-tahmin-performans/assets/onizleme-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd60a'/%3E%3Cpath d='M4 21l6-9 5 6 4-12 9 15' fill='none' stroke='%23111' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/archivo-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=10">
 </head>
 <body>
-<div class="wrap">
 
-<header class="top">
-  <div>
-    <p class="eyebrow">Türkiye elektrik piyasası · Gün öncesi piyasası (GÖP)</p>
-    <h1>PTF Tahmin Performansı</h1>
-    <p class="lede">Saatlik Piyasa Takas Fiyatı (PTF) için geliştirdiğim tahmin modellerinin geçmiş sonuçları. Her gün 17.30'da D+2 gününün saatlik PTF tahmini yapılıyor. Bu sayfada yalnızca fiyatı açıklanmış günler yer alıyor.</p>
+<header class="sari band ust">
+  <nav aria-label="Bağlantılar">
+    <b>Emirhan Acar</b>
+    <span class="baglar"><a href="https://www.linkedin.com/in/emirhan-acar-87893a246">LinkedIn</a><a href="https://github.com/emiracar259-del/ptf-tahmin-performans">GitHub</a></span>
+  </nav>
+  <div class="giris">
+    <h1>Elektriğin fiyatını, piyasa açıklamadan yaklaşık 20 saat önce yazıyorum.</h1>
+    <p>Türkiye'de elektriğin her saatinin ayrı bir fiyatı var. Adı PTF, Piyasa Takas Fiyatı. Modelim bu 24 fiyatı her akşam iki gün sonrası için tahmin ediyor. Tuttuğu günler de, tutmadığı günler de burada.</p>
   </div>
-  <div class="meta">
-    <span class="pill" id="guncelleme">Güncelleme: —</span>
-    <button class="theme" id="tema" type="button" aria-label="Açık/koyu tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+
+  <div class="gun-bas">
+    <div class="gezgin">
+      <button type="button" id="onceki" aria-label="Önceki gün">‹</button>
+      <h2 id="gun-ad" aria-live="polite">Yükleniyor</h2>
+      <button type="button" id="sonraki" aria-label="Sonraki gün">›</button>
+    </div>
+    <p id="gun-ozet"></p>
   </div>
+  <svg id="gun-grafik" class="grafik" role="img" aria-label="Seçili günün saatlik tahmini ve gerçekleşen fiyatı"></svg>
+  <div class="serit-bas"><h3>Canlı karne: gün gün ortalama sapma</h3><p id="serit-ozet"></p></div>
+  <div class="kay"><div id="serit" class="serit"></div></div>
 </header>
 
-<section class="kpis" id="kpis" aria-label="Özet ölçüler"></section>
+<main>
+<section class="band bulgu" aria-label="Özet">
+  <div><strong id="b-mae">…</strong><p id="b-mae-y"></p></div>
+  <div><strong id="b-naif">…</strong><p id="b-naif-y"></p></div>
+  <div><strong id="b-canli">…</strong><p id="b-canli-y"></p></div>
+</section>
 
-<section class="card">
-  <div class="card-head">
+<section class="band" id="oyun">
+  <div class="iki">
     <div>
-      <h2>Modelin gelişimi</h2>
-      <p class="sub">12 aylık walk-forward test (01.10.2025 – 30.09.2026), saatlik ortalama mutlak hata (TL/MWh). Kısa çubuk daha iyi.</p>
+      <h2>Modele karşı siz tahmin edin</h2>
+      <p>Son bir yıldan bir gün. Önceki günün fiyatı kesik çizgide. Parmağınızla ya da fareyle soldan sağa, o gün fiyatın nasıl gideceğini çizin.</p>
     </div>
+    <div id="ipucu" class="ipucu"></div>
   </div>
-  <div class="chart-box tall"><canvas id="gelisim" role="img" aria-label="Modellerin 12 aylık ortalama mutlak hatası"></canvas></div>
-</section>
-
-<section class="card">
-  <div class="card-head">
-    <div>
-      <h2>Tahmin ve gerçekleşen PTF</h2>
-      <p class="sub" id="donem-yazi">—</p>
-    </div>
+  <svg id="oyun-grafik" class="grafik ciz" role="img" aria-label="Fiyat tahmininizi çizeceğiniz alan"></svg>
+  <div class="dugmeler">
+    <button type="button" id="goster" class="ana" disabled>Gerçek fiyatı göster</button>
+    <button type="button" id="kopya">Önceki günü kopyala</button>
+    <button type="button" id="temizle">Temizle</button>
+    <button type="button" id="yeni">Başka gün</button>
   </div>
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Dönem">
-      <button data-gun="1">Son gün</button>
-      <button data-gun="7" class="on">Son 7 gün</button>
-      <button data-gun="30">Son 30 gün</button>
-      <button data-gun="365">Son 12 ay</button>
-    </div>
-    <div class="dates">
-      <label>Başlangıç <input type="date" id="bas"></label>
-      <label>Bitiş <input type="date" id="bit"></label>
-    </div>
+  <div id="sonuc" class="sonuc" aria-live="polite"></div>
+</section>
+
+<section class="band" id="yil">
+  <h2 id="yil-bas">Bir yıl, saat saat</h2>
+  <p class="genis">Her sütun bir gün, her satır bir saat. Üstte gece yarısı, ortada öğle, altta akşam. Bir güne dokunun, yukarıdaki sarı grafikte açılsın.</p>
+  <div class="secim" role="group" aria-label="Halıda gösterilen">
+    <button type="button" data-m="gercek" aria-pressed="true">Gerçekleşen</button><button type="button" data-m="tahmin" aria-pressed="false">Tahmin</button><button type="button" data-m="fark" aria-pressed="false">Sapma</button>
   </div>
-  <div class="chips" id="chips" role="group" aria-label="Gösterilecek modeller"></div>
-  <div class="chart-box"><canvas id="seri" role="img" aria-label="Seçili dönemde tahmin ve gerçekleşen PTF"></canvas></div>
-  <h3>Seçili dönemde başarı</h3>
-  <div class="table-wrap"><table id="donem-tablo"></table></div>
+  <div class="kay"><div class="hali-kap"><div class="hali-saat" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><div class="hali-ic"><canvas id="hali" role="img" aria-label="Bir yılın saatlik fiyat haritası"></canvas><div id="hali-ay" class="hali-ay" aria-hidden="true"></div></div></div></div>
+  <div id="hali-acik" class="aciklama"></div>
 </section>
 
-<section class="card">
-  <h2>Tavan ve taban saatlerini yakalama</h2>
-  <p class="sub" id="tavan-yazi">—</p>
-  <p class="sub">Fiyatın azami fiyata (tavan) ya da 0 TL'ye (taban) vurduğu saatlerden kaçının önceden tahmin edildiği. <b>Yakalanan</b>: gerçekte tavan/taban olan ve model tarafından da öyle tahmin edilen saat. <b>Yanlış alarm</b>: model tavan/taban dediği hâlde gerçekleşmeyen saat. Dönem, yukarıdaki seçime göre değişir.</p>
-  <div class="table-wrap"><table id="tavan-tablo"></table></div>
+<section class="band" id="gelisim">
+  <h2 id="gel-bas">Modelin gelişimi</h2>
+  <p class="genis">Hepsi aynı 12 ayda sınandı: 1 Aralık 2025 – 30 Kasım 2026. Model her gün yalnız o güne kadarki bilgiyle yeniden eğitildi. Çubuk ne kadar kısaysa o kadar iyi.</p>
+  <ol id="merdiven" class="merdiven"></ol>
+  <p id="tavan-not" class="genis"></p>
 </section>
 
-<section class="grid2">
-  <section class="card">
-    <h2>Günün saatine göre hata</h2>
-    <p class="sub">Seçili dönem ve modeller için her saatin ortalama mutlak hatası.</p>
-    <div class="chart-box"><canvas id="saat" role="img" aria-label="Saat bazında ortalama mutlak hata"></canvas></div>
-  </section>
-  <section class="card">
-    <h2>Aylık hata</h2>
-    <p class="sub">Ortalama mutlak hata (TL/MWh); her satırın en iyisi koyu.</p>
-    <div class="table-wrap"><table id="aylik" class="compact"></table></div>
-    <p class="sub" style="margin-top:10px">* Ay henüz tamamlanmadı. Ekim 2026'nın ilk 12 günü YD3 ve nb modelleri için geriye dönük doldurulmadı.</p>
-  </section>
-</section>
-
-<section class="card prose">
-  <h2>Nasıl ölçülüyor?</h2>
-  <div class="cols">
-    <div>
-      <h3>Tahmin kurgusu</h3>
-      <p>Model her gün (D günü) <b>17.30'da</b>, o saate kadar yayımlanan verilerle çalışır ve <b>D+2 gününün 24 saatini</b> tek seferde tahmin eder. Örneğin 27 Ekim 17.30'da 29 Ekim'in tahmini üretilir. Sayfadaki her tahmin, ilgili gün için o anda bilinen bilgiyle üretilmiştir.</p>
-      <h3>Test düzeneği</h3>
-      <p>01.10.2025 – 30.09.2026 arası <b>walk-forward</b> testtir: model her gün yalnızca geçmiş veriyle yeniden eğitilip ertesi tahmini üretir; rastgele bölme yoktur. 14.10.2026'dan beri model her gün otomatik olarak canlı çalışıyor; arada kalan günler aynı kodla geriye dönük dolduruldu.</p>
-    </div>
-    <div>
-      <h3>Ölçüler</h3>
-      <ul class="list">
-        <li><b>MAE</b>: saatlik ortalama mutlak hata (TL/MWh).</li>
-        <li><b>Yanlılık</b>: tahmin − gerçekleşen ortalaması. Pozitif değer, modelin fiyatı yüksek tahmin ettiğini gösterir.</li>
-        <li><b>D+1'e göre</b>: tahmin anında bilinen son günün fiyatını aynen tekrarlayan naif tahmine göre hatadaki azalma.</li>
-        <li><b>Saat</b>: ölçünün hesaplandığı saat sayısı.</li>
-      </ul>
-      <h3>Veri kaynakları</h3>
-      <p>EPİAŞ Şeffaflık Platformu, RİTM ve Open-Meteo (81 il, geçmiş hava tahmini). Model, değişkenler ve kod paylaşılmamaktadır.</p>
-    </div>
+<section class="band mavi" id="batarya">
+  <h2>Bu tahmin bir bataryaya ne kazandırır?</h2>
+  <p class="genis">Batarya ucuz saatte dolar, pahalı saatte satar. Hangi saatler olduğunu önceden bilmek gerekir. Aynı batarya aynı fiyatlarla üç kez çalıştırıldı, yalnız kararı veren değişti.</p>
+  <div class="ayar">
+    <label for="mw">Güç <output id="mw-y"></output></label><input id="mw" type="range" min="1" max="50" value="1">
+    <div class="secim" role="group" aria-label="Batarya süresi"><button type="button" data-s="1" aria-pressed="false">1 saat</button><button type="button" data-s="2" aria-pressed="true">2 saat</button><button type="button" data-s="4" aria-pressed="false">4 saat</button></div>
   </div>
-  <p class="note">Bu sayfa bir model performans vitrinidir; yatırım veya ticaret tavsiyesi değildir.</p>
+  <div id="bat" class="bat"></div>
+  <p class="kucuk">Günde bir çevrim, %85 gidiş-dönüş verimi, yalnız gün öncesi piyasası, brüt gelir. Yıpranma, şebeke bedeli ve vergi yok. Basit yöntem: salı–cuma bir önceki günün, cumartesi–pazartesi geçen haftanın aynı gününün fiyatına bakar.</p>
 </section>
 
-<footer class="foot">
-  <span>Emirhan Acar · <a href="https://www.linkedin.com/in/emirhan-acar-87893a246">LinkedIn</a></span>
-  <span id="kaynak-not"></span>
+<section class="band siyah" id="muhur">
+  <h2>Sonradan yazmadığımı nereden bileceksiniz?</h2>
+  <p class="genis">Her akşam tahminin parmak izi (SHA-256 özeti) GitHub'a gidiyor. Özetten tahmin okunamaz, ama tahminde tek rakam değişse özet de değişir. Piyasa fiyatı açıklayınca tahminin kendisi yayımlanıyor ve tarayıcınız ikisini burada karşılaştırıyor.</p>
+  <div id="muhurler" class="muhurler"></div>
+</section>
+
+<section class="band" id="nasil">
+  <h2>Nasıl çalışıyor?</h2>
+  <div class="dort">
+    <div><h3>Her akşam 17.35'te</h3><p>Günün piyasa ve hava verisi çekilir, modeller baştan eğitilir, iki gün sonrasının 24 saati tahmin edilir. Süreç kendiliğinden çalışır.</p></div>
+    <div><h3>Önce talep, rüzgâr, güneş</h3><p>Fiyattan önce bu üçü için ayrı tahminler üretilir. Fiyat modeli bunların üzerine kurulur, böylece tahminlerin payına düşen belirsizliği de öğrenir.</p></div>
+    <div><h3>Dört modelin ortalaması</h3><p>LightGBM, XGBoost ve sansürlü regresyon (AFT) kullanan dört fiyat modelinin ortalaması alınır. Tavan ve 0 TL saatlerine ayrı bir sınıflandırıcı karar verir.</p></div>
+    <div><h3>Karnenin kuralı</h3><p id="kural"></p></div>
+  </div>
+  <p class="genis kucuk">Ortalama sapma, saatlik tahminle gerçekleşen fiyat arasındaki mutlak farkın ortalamasıdır (MAE). Naif yöntem, tahmin anında bilinen son günün fiyatını aynen tekrarlar. İyileşmeler Diebold-Mariano testiyle sınanır. Veri: EPİAŞ Şeffaflık Platformu, RİTM, Open-Meteo. Bu sayfa yatırım ya da ticaret tavsiyesi değildir. Model kodu ve değişkenler paylaşılmaz.</p>
+</section>
+</main>
+
+<footer class="sari band">
+  <h2>Elektrik fiyatı, talep ya da üretim tahmini üzerine konuşalım.</h2>
+  <p>Emirhan Acar. İstatistik mezunu, elektrik piyasası analisti ve veri bilimci. İstanbul.</p>
+  <p class="baglar"><a class="dolu" href="https://www.linkedin.com/in/emirhan-acar-87893a246">LinkedIn'den yazın</a><a href="https://github.com/emiracar259-del/ptf-tahmin-performans">Depoyu inceleyin</a></p>
 </footer>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>

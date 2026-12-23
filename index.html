@@ -10,13 +10,13 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://emiracar259-del.github.io/ptf-tahmin-performans/">
-<meta property="og:image" content="https://emiracar259-del.github.io/ptf-tahmin-performans/assets/onizleme-v3.jpg">
+<meta property="og:image" content="https://emiracar259-del.github.io/ptf-tahmin-performans/assets/onizleme-v4.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd60a'/%3E%3Cpath d='M4 21l6-9 5 6 4-12 9 15' fill='none' stroke='%23111' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffdc4a'/%3E%3Cpath d='M4 21l6-9 5 6 4-12 9 15' fill='none' stroke='%23111' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/archivo-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=30">
 </head>
 <body>
 
@@ -56,10 +56,13 @@
       <button type="button" id="onceki">‹</button><button type="button" id="sonraki">›</button>
       <h2 id="ara-ad" aria-live="polite">Yükleniyor</h2>
     </div>
-    <div class="secim" id="aralik" role="group" aria-label="Görünüm aralığı" data-e-aria="View range"><button type="button" data-r="gun" aria-pressed="true" data-e="Day">Gün</button><button type="button" data-r="hafta" aria-pressed="false" data-e="Week">Hafta</button><button type="button" data-r="ay" aria-pressed="false" data-e="Month">Ay</button><button type="button" data-r="yil" aria-pressed="false" data-e="Year">Yıl</button></div>
+    <div class="ayarlar">
+      <div class="ayr"><span data-e="Averages">Ortalama</span><div class="secim" id="cozunurluk" role="group" aria-label="Fiyat ortalaması" data-e-aria="Price averaging"><button type="button" data-c="s" aria-pressed="true" data-e="Hourly">Saatlik</button><button type="button" data-c="g" aria-pressed="false" data-e="Daily">Günlük</button><button type="button" data-c="h" aria-pressed="false" data-e="Weekly">Haftalık</button><button type="button" data-c="a" aria-pressed="false" data-e="Monthly">Aylık</button><button type="button" data-c="y" aria-pressed="false" data-e="Yearly">Yıllık</button></div></div>
+      <div class="ayr"><span data-e="Range">Aralık</span><div class="secim" id="aralik" role="group" aria-label="Görünüm aralığı" data-e-aria="View range"><button type="button" data-r="gun" aria-pressed="true" data-e="Day">Gün</button><button type="button" data-r="hafta" aria-pressed="false" data-e="Week">Hafta</button><button type="button" data-r="ay" aria-pressed="false" data-e="Month">Ay</button><button type="button" data-r="yil" aria-pressed="false" data-e="Year">Yıl</button></div></div>
+    </div>
   </div>
   <div class="olcu">
-    <p id="o-m"></p><p id="o-n"></p><p id="o-d" class="donem"></p>
+    <p id="o-p"></p><p id="o-m"></p><p id="o-n"></p><p id="o-d" class="donem"></p>
   </div>
   <div class="lejant">
     <span><i class="lg"></i><span data-e="Actual">Gerçekleşen</span></span><span><i class="lm"></i><span data-e="Forecast">Tahmin</span></span>
@@ -122,9 +125,11 @@
   <h2 data-e="What is this forecast worth to a battery?">Bu tahmin bir bataryaya ne kazandırır?</h2>
   <p class="genis" data-e="A battery charges in cheap hours and sells in expensive ones, so it has to know those hours in advance. The same battery ran over the same 12 months of prices three times. Only the decision maker changed. All figures are yearly and net of fees and wear.">Batarya ucuz saatte dolar, pahalı saatte satar. Hangi saatler olduğunu önceden bilmek gerekir. Aynı batarya, testin 12 ayındaki aynı fiyatlarla üç kez çalıştırıldı, yalnız kararı veren değişti. Sayılar yıllık; ücretler ve yıpranma düşülmüş net tutardır.</p>
   <div class="ayar">
-    <label for="mw"><span data-e="Power">Güç</span> <output id="mw-y"></output></label><input id="mw" type="range" min="1" max="50" value="1">
-    <div class="secim" role="group" aria-label="Batarya süresi" data-e-aria="Battery duration"><button type="button" data-s="1" aria-pressed="false" data-e="1 hour">1 saat</button><button type="button" data-s="2" aria-pressed="true" data-e="2 hours">2 saat</button><button type="button" data-s="4" aria-pressed="false" data-e="4 hours">4 saat</button></div>
+    <div class="ayr"><label for="mw"><span data-e="Power">Güç</span> <output id="mw-y"></output></label><input id="mw" type="range" min="1" max="50" value="1"></div>
+    <div class="ayr"><span data-e="Battery size">Batarya boyu</span><div class="secim" id="boy" role="group" aria-label="Batarya boyu" data-e-aria="Battery size"><button type="button" data-s="1" aria-pressed="false"></button><button type="button" data-s="2" aria-pressed="true"></button><button type="button" data-s="4" aria-pressed="false"></button></div></div>
+    <div class="ayr"><span data-e="Trades per day, at most">Günde en çok al-sat</span><div class="secim" id="alsat" role="group" aria-label="Günde en çok al-sat" data-e-aria="Trades per day, at most"><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button></div></div>
   </div>
+  <p id="bat-boy" class="genis kucuk"></p>
   <div id="bat" class="bat"></div>
   <p id="bat-ozet" class="genis"></p>
   <h3 class="dok-bas" data-e="Where the money goes, using the model's forecast">Modelin tahminiyle para nereye gidiyor?</h3>
@@ -146,7 +151,7 @@
     <div><h3 data-e="The average of four models">Dört modelin ortalaması</h3><p data-e="Four price models built with LightGBM, XGBoost and censored regression (AFT) are averaged. A separate classifier decides the hours at the price cap and at 0 TL.">LightGBM, XGBoost ve sansürlü regresyon (AFT) kullanan dört fiyat modelinin ortalaması alınır. Tavan ve 0 TL saatlerine ayrı bir sınıflandırıcı karar verir.</p></div>
     <div><h3 data-e="The rule of the record">Karnenin kuralı</h3><p id="kural"></p></div>
   </div>
-  <p class="genis kucuk" data-e="MAE (mean absolute error) is the average absolute gap between the hourly forecast and the actual price. The naive method repeats the last day known when the forecast is made. Improvements are checked with the Diebold-Mariano test. Data: EPİAŞ Transparency Platform, RİTM, Open-Meteo. The landscape at the top is a computer-generated scene. Nothing here is investment or trading advice. Model code and features are not shared.">MAE (ortalama mutlak hata), saatlik tahminle gerçekleşen fiyat arasındaki mutlak farkın ortalamasıdır. Naif yöntem, tahmin anında bilinen son günün fiyatını aynen tekrarlar. İyileşmeler Diebold-Mariano testiyle sınanır. Veri: EPİAŞ Şeffaflık Platformu, RİTM, Open-Meteo. Üstteki manzara bilgisayarda üretilmiş bir sahnedir. Bu sayfa yatırım ya da ticaret tavsiyesi değildir. Model kodu ve değişkenler paylaşılmaz.</p>
+  <p class="genis kucuk" data-e="MAE (mean absolute error) is the average absolute gap between the hourly forecast and the actual price. The naive method repeats the last day known when the forecast is made. Improvements are checked with the Diebold-Mariano test. Data: EPİAŞ Transparency Platform, RİTM, Open-Meteo. The landscape at the top is an AI-generated image, not a real site. Nothing here is investment or trading advice. Model code and features are not shared.">MAE (ortalama mutlak hata), saatlik tahminle gerçekleşen fiyat arasındaki mutlak farkın ortalamasıdır. Naif yöntem, tahmin anında bilinen son günün fiyatını aynen tekrarlar. İyileşmeler Diebold-Mariano testiyle sınanır. Veri: EPİAŞ Şeffaflık Platformu, RİTM, Open-Meteo. Üstteki manzara yapay zekâyla üretilmiş bir görseldir, gerçek bir tesis değildir. Bu sayfa yatırım ya da ticaret tavsiyesi değildir. Model kodu ve değişkenler paylaşılmaz.</p>
 </section>
 </main>
 
@@ -155,7 +160,7 @@
   <p data-e="Emirhan Acar. Statistics graduate, electricity market analyst and data scientist. Istanbul.">Emirhan Acar. İstatistik mezunu, elektrik piyasası analisti ve veri bilimci. İstanbul.</p>
   <p class="dugmeler"><a class="koyu" href="https://www.linkedin.com/in/emirhan-acar-87893a246" data-e="Message me on LinkedIn">LinkedIn'den yazın</a><a href="https://github.com/emiracar259-del/ptf-tahmin-performans" data-e="Browse the repository">Depoyu inceleyin</a></p>
 </footer>
-<script src="assets/batarya.js?v=21"></script>
-<script src="assets/app.js?v=21"></script>
+<script src="assets/batarya.js?v=30"></script>
+<script src="assets/app.js?v=30"></script>
 </body>
 </html>

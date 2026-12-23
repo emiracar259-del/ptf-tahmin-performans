@@ -4,7 +4,7 @@ Türkiye gün öncesi piyasasının saatlik fiyatını (PTF, Piyasa Takas Fiyat�
 
 **Site: https://emiracar259-del.github.io/ptf-tahmin-performans/** · [English version](https://emiracar259-del.github.io/ptf-tahmin-performans/?lang=en)
 
-[![PTF tahmin karnesi](assets/onizleme-v3.jpg)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
+[![PTF tahmin karnesi](assets/onizleme-v4.jpg)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
 
 > **In English:** Public track record of my hourly day-ahead electricity price forecasts for the Turkish market (EPİAŞ). Forecasts are made two days ahead, about 20 hours before the prices are published. Mean absolute error over a 12-month walk-forward test is 302 TL/MWh, 45% below a naive benchmark. A SHA-256 commitment of each new forecast is published before the auction and opened once prices are known. Results only; model code and features are not shared.
 
@@ -25,7 +25,7 @@ Bugünkü model 17 Kasım 2026'dan beri canlı çalışıyor. Güncel canlı son
 
 ## Sitede neler var?
 
-- Tahmin ile gerçekleşen fiyat: gün, hafta, ay, yıl ya da seçtiğiniz iki tarih arası
+- Tahmin ile gerçekleşen fiyat: gün, hafta, ay, yıl ya da seçtiğiniz iki tarih arası; saatlik fiyat ya da günlük, haftalık, aylık, yıllık ortalama
 - Son bir yılın her saati tek resimde
 - Modele karşı oyun: bir günün fiyat eğrisini siz çizin, modelle karşılaştırın
 - Aynı tahminin bir bataryaya kazandıracağı net tutar
@@ -57,7 +57,7 @@ for m in json.load(open('data/muhur.json'))['muhurler']:
 
 ## Batarya hesabı
 
-1 MW / 2 MWh batarya, testin 12 ayında gerçekleşen fiyatlarla çalıştırıldı. Karar tahminle verilir, para gerçekleşen fiyatla hesaplanır.
+1 MW / 2 MWh batarya, günde en çok bir al-sat ile testin 12 ayında gerçekleşen fiyatlarla çalıştırıldı. Karar tahminle verilir, para gerçekleşen fiyatla hesaplanır.
 
 | Karar neye göre? | Yıllık net (bin TL) |
 |---|---:|

@@ -8,5 +8,5 @@ function Oa(i){let e=i.E*(i.smax-i.smin),t=h=>Math.max(.3,1-i.k0-i.kC*(h/i.E)),n
     return { P: mw, E: mw * saat, smin: .1, smax: .9, k0: 1 - (1 - .0152) * .96, kC: .0307 * .96, sog: .015, bek: 3, yip: B.hucre * 1e3 * B.kur / (B.omur * .8), takvim: 0,
       ual: B.cekis + B.piyasa, usat: B.veris + B.piyasa, sabit: B.sabit, cev: 1 };
   }
-  return { sabitler: B, ayar: ayar, hesap: function (veri, saat, gunler) { return ss(veri, ayar(1, saat), gunler); } };
+  return { sabitler: B, ayar: ayar, hesap: function (veri, saat, gunler, alSat) { var p = ayar(1, saat); p.cev = alSat || 1; return ss(veri, p, gunler); } };
 })();

@@ -33,7 +33,8 @@
   function zemin(o, tv, bos) {
     var s = "", adim = tv > 4000 ? 1500 : 1000;
     for (var v = 0; v <= tv; v += adim) if (tv - v > 250 || v === tv) s += '<line class="eks" x1="' + o.L + '" x2="' + (o.w - o.R) + '" y1="' + o.y(v) + '" y2="' + o.y(v) + '"/><text x="' + (o.L - 8) + '" y="' + (o.y(v) + 4) + '" text-anchor="end">' + f(v) + "</text>";
-    s += '<line class="tav" x1="' + o.L + '" x2="' + (o.w - o.R) + '" y1="' + o.y(tv) + '" y2="' + o.y(tv) + '"/><text x="' + (o.w - o.R) + '" y="' + (o.y(tv) - 8) + '" text-anchor="end">' + T("Azami fiyat ", "Price cap ") + f(tv) + " TL/MWh</text>"; if (bos) return s;
+    if (bos) return s;
+    s += '<line class="tav" x1="' + o.L + '" x2="' + (o.w - o.R) + '" y1="' + o.y(tv) + '" y2="' + o.y(tv) + '"/><text x="' + (o.w - o.R) + '" y="' + (o.y(tv) - 8) + '" text-anchor="end">' + T("Azami fiyat ", "Price cap ") + f(tv) + " TL/MWh</text>";
     for (var i = 0; i < 24; i += o.w < 560 ? 6 : 3) s += '<text x="' + o.x(i) + '" y="' + (o.h - 6) + '" text-anchor="middle">' + String(i).padStart(2, "0") + T(".00", ":00") + "</text>";
     return s;
   }
@@ -50,45 +51,89 @@
   /* ---- üst grafik: bir günden bütün döneme ---- */
   function seri(k, a, b) { var o = []; for (var g = a; g <= b; g++) o = o.concat(k === "m" ? modelGun(g) : dil(k, g)); return o; }
   function gunluk(x) { var o = []; for (var i = 0; i < x.length; i += 24) { var y = x.slice(i, i + 24).filter(function (v) { return v != null; }); o.push(y.length ? ort(y) : null); } return o; }
-  function eksenX(o, a, b, gl, n) {
-    var s = "", ns = b - a + 1, ic = o.w - o.L - o.R, son = -99;
-    function yaz(x, m) { if (x - son < 46 || x > o.w - 18) return; son = x; s += '<text x="' + x + '" y="' + (o.h - 6) + '" text-anchor="' + (x < o.L + 14 ? "start" : "middle") + '">' + m + "</text>"; }
-    if (ns === 1) { for (var i = 0; i < 24; i += o.w < 560 ? 6 : 3) yaz(o.x(i), ss2(String(i).padStart(2, "0") + ":00")); return s; }
+  /* çözünürlük: s saatlik, g günlük, h haftalık, a aylık, y yıllık ortalama; EN: seçilebileceği en kısa aralık (gün) */
+  var EN = { s: 1, g: 2, h: 14, a: 45, y: 300 }, coz = null;
+  function cozum(ns) { if (coz && EN[coz] > ns) coz = null; return coz || (ns <= 10 ? "s" : "g"); }
+  function ortalama(x, i, j) { var t = 0, n = 0; for (; i < j; i++) if (x[i] != null) { t += x[i]; n++; } return n ? t / n : null; }
+  function kovalar(c, a, b) {
+    var o = [], son = null;
+    if (c === "s") { for (var i = 0; i < (b - a + 1) * 24; i++) o.push({ h0: i, h1: i + 1, a: a + Math.floor(i / 24), b: a + Math.floor(i / 24) }); return o; }
     for (var g = a; g <= b; g++) {
-      var t = gunT(g), x = gl ? o.x(g - a) : o.x((g - a) * 24), kis = AYLAR[DIL][t.getUTCMonth()].slice(0, 3);
-      if (!gl) { if (g > a) s += '<line class="eks" x1="' + x + '" x2="' + x + '" y1="' + o.T + '" y2="' + (o.h - o.B) + '"/>'; son = -99; if (ic / ns > 44 || (g - a) % 2 === 0) s += '<text x="' + (x + ic / ns / 2) + '" y="' + (o.h - 6) + '" text-anchor="middle">' + (ic / ns > 92 ? t.getUTCDate() + " " + kis + " " + GUNLER[DIL][t.getUTCDay()].slice(0, 3) : t.getUTCDate() + " " + kis) + "</text>"; }
-      else if (ns > 70) { if (t.getUTCDate() === 1) yaz(x, kis + (t.getUTCMonth() === 0 || g < a + 31 ? " " + t.getUTCFullYear() : "")); }
-      else if ((g - a) % Math.max(1, Math.ceil(ns / (ic / 62))) === 0) yaz(x, t.getUTCDate() + " " + kis);
+      var t = gunT(g), k = c === "g" ? g : c === "h" ? Math.floor((g - (t.getUTCDay() + 6) % 7) + .5) : c === "a" ? t.getUTCFullYear() * 12 + t.getUTCMonth() : t.getUTCFullYear();
+      if (son && son.k === k) { son.b = g; son.h1 = (g - a + 1) * 24; } else o.push(son = { k: k, a: g, b: g, h0: (g - a) * 24, h1: (g - a + 1) * 24 });
+    }
+    return o;
+  }
+  function eksenX(o, a, b) {
+    var s = "", ns = b - a + 1, ic = o.w - o.L - o.R, son = -99, gun = ic / ns;
+    function yaz(x, m) { if (x - son < (m.length > 5 ? 48 : son < o.L + 20 ? 66 : 48) || x > o.w - 18) return; son = x; s += '<text x="' + x + '" y="' + (o.h - 6) + '" text-anchor="' + (x < o.L + 14 ? "start" : "middle") + '">' + m + "</text>"; }
+    if (ns === 1) { for (var i = 0; i < 24; i += o.w < 560 ? 6 : 3) yaz(o.X(i), ss2(String(i).padStart(2, "0") + ":00")); return s; }
+    for (var g = a; g <= b; g++) {
+      var t = gunT(g), x = o.X((g - a) * 24), kis = AYLAR[DIL][t.getUTCMonth()].slice(0, 3);
+      if (ns <= 10) { if (g > a) s += '<line class="eks" x1="' + x + '" x2="' + x + '" y1="' + o.T + '" y2="' + (o.h - o.B) + '"/>'; if (gun > 44 || (g - a) % 2 === 0) s += '<text x="' + (x + gun / 2) + '" y="' + (o.h - 6) + '" text-anchor="middle">' + t.getUTCDate() + " " + kis + (gun > 92 ? " " + GUNLER[DIL][t.getUTCDay()].slice(0, 3) : "") + "</text>"; }
+      else if (ns > 70) { if (t.getUTCDate() === 1) { if (g > a) s += '<line class="eks" x1="' + x + '" x2="' + x + '" y1="' + o.T + '" y2="' + (o.h - o.B) + '"/>'; yaz(x, kis + (t.getUTCMonth() === 0 || g < a + 31 ? " " + t.getUTCFullYear() : "")); } }
+      else if ((g - a) % Math.max(1, Math.ceil(ns / (ic / 62))) === 0) yaz(x + gun / 2, t.getUTCDate() + " " + kis);
     }
     return s;
   }
+  /* azami fiyat basamak basamak: her değişim kendi tarihinde görünür */
+  function tavanCiz(o, a, b) {
+    var p = [], s = ""; for (var g = a; g <= b; g++) { var v = tavan(g); if (p.length && p[p.length - 1].v === v) p[p.length - 1].b = g; else p.push({ v: v, a: g, b: g }); }
+    var d = p.map(function (q, i) { return (i ? "V" : "M" + o.X(0).toFixed(1) + " ") + o.y(q.v).toFixed(1) + "H" + (q.b === b ? o.w - o.R : o.X((q.b - a + 1) * 24)).toFixed(1); }).join("");
+    p.forEach(function (q, i) {
+      var x0 = i ? o.X((q.a - a) * 24) : o.X(0), x1 = q.b === b ? o.w - o.R : o.X((q.b - a + 1) * 24), t = (i ? ad(gunT(q.a), true) + ": " : T("Azami fiyat ", "Price cap ")) + f(q.v) + (p.length === 1 ? " TL/MWh" : " TL"), sag = i === p.length - 1;
+      if (sag || x1 - x0 > 120) s += '<text x="' + (sag ? x1 : x0 + 2) + '" y="' + (o.y(q.v) - 8) + '" text-anchor="' + (sag ? "end" : "start") + '">' + t + "</text>";
+    });
+    return '<path class="tav" d="' + d + '"/>' + s;
+  }
   function anaCiz(anim) {
-    var a = SAPTA.a, b = SAPTA.b, ns = b - a + 1, gl = ns > 10, y = seri("gercek", a, b), m = seri("m", a, b), nv = seri("d1", a, b), svg = $("ana-grafik"), tv = 0;
+    var a = SAPTA.a, b = SAPTA.b, ns = b - a + 1, c = cozum(ns), H = ns * 24, y = seri("gercek", a, b), m = seri("m", a, b), nv = seri("d1", a, b), svg = $("ana-grafik"), tv = 0, basamak = c === "h" || c === "a" || c === "y";
     for (var g = a; g <= b; g++) tv = Math.max(tv, tavan(g));
-    var Y = gl ? gunluk(y) : y, M = gl ? gunluk(m) : m, V = gl ? gunluk(nv) : nv, o = olcek(svg, tv, Y.length), an = anim && ns === 1;
+    var o = olcek(svg, tv), W = o.w - o.L - o.R, an = anim && ns === 1, K = kovalar(c, a, b);
+    o.X = function (h) { return o.L + W * Math.min(1, c === "s" ? h / (H - 1) : h / H); };
+    K.forEach(function (k) { k.x = c === "s" ? o.X(k.h0) : o.X((k.h0 + k.h1) / 2); k.g = ortalama(y, k.h0, k.h1); k.m = ortalama(m, k.h0, k.h1); k.n = ortalama(nv, k.h0, k.h1); });
+    function cz(q, s) {
+      var d = "", acik = false; K.forEach(function (k) { if (k[q] == null) { acik = false; return; } var Y = o.y(k[q]).toFixed(1);
+        d += basamak ? (acik ? "V" : "M" + o.X(k.h0).toFixed(1) + " ") + Y + "H" + o.X(k.h1).toFixed(1) : (acik ? "L" : "M") + k.x.toFixed(1) + " " + Y; acik = true; });
+      return '<path' + (s.indexOf("cizil") > 0 ? ' pathLength="1"' : "") + ' class="iz ' + s + '" d="' + d + '"/>';
+    }
+    var dolgu = "", say = "";
+    if (c === "s" && ns <= 10) { var ustu = K.filter(function (k) { return k.g != null && k.m != null; }); dolgu = '<path class="alan" d="M' + ustu.map(function (k) { return k.x.toFixed(1) + " " + o.y(k.g).toFixed(1); }).join("L") + "L" + ustu.slice().reverse().map(function (k) { return k.x.toFixed(1) + " " + o.y(k.m).toFixed(1); }).join("L") + 'Z"/>'; }
+    if (basamak && W / K.length > 52) K.forEach(function (k) { if (k.g != null && o.X(k.h1) - o.X(k.h0) > 40) say += '<text class="et" text-anchor="middle" x="' + k.x + '" y="' + (o.y(Math.max(k.g, k.m || 0)) - 9) + '" style="fill:var(--ink)">' + f(k.g) + "</text>"; });
     svg.setAttribute("aria-label", T("Tahmin ve gerçekleşen fiyat", "Forecast and actual price") + ", " + aralikAd());
-    svg.setAttribute("class", "grafik" + (ns > 1 ? " cok" : ""));
-    svg.innerHTML = zemin(o, tv, true) + eksenX(o, a, b, gl) + (ns <= 10 ? '<path class="alan" d="' + yol(Y, o) + yol(M.slice().reverse(), { x: function (i) { return o.x(M.length - 1 - i); }, y: o.y }).replace("M", "L") + 'Z"/>' : "") +
-      (naif ? iz(V, o, "nf") : "") + iz(M, o, "m" + (an ? " cizil" : "")) + iz(Y, o, "g" + (an ? " cizil son" : "")) + '<g id="imlec"></g>';
+    svg.setAttribute("class", "grafik" + (K.length > 1500 ? " cok ince" : ns > 1 ? " cok" : ""));
+    svg.innerHTML = zemin(o, tv, true) + eksenX(o, a, b) + tavanCiz(o, a, b) + dolgu + (naif ? cz("n", "nf") : "") + cz("m", "m" + (an ? " cizil" : "")) + cz("g", "g" + (an ? " cizil son" : "")) + say + '<g id="imlec"></g>';
     $("ara-ad").textContent = aralikAd();
+    $("o-p").innerHTML = T("Ortalama fiyat: ", "Average price: ") + "<b>" + f(ortalama(y, 0, H)) + " TL</b>";
     $("o-m").innerHTML = T("Saatlik MAE (ortalama sapma): ", "Hourly MAE (average error): ") + "<b>" + f(sapma(m, y)) + " TL</b>";
     $("o-n").innerHTML = T("Naif yöntem MAE: ", "Naive method MAE: ") + "<b>" + f(sapma(nv, y)) + " TL</b>";
     $("o-d").textContent = donemAd(a, b);
-    $("cizim-not").textContent = gl ? T("Çizgiler günlük ortalama, MAE saatlik hesaplanır. Bir güne tıklayınca o gün açılır.", "Lines are daily averages, MAE is computed hourly. Click a day to open it.") : "";
+    $("cizim-not").textContent = { s: ns > 1 ? T("Bir güne tıklayınca o gün açılır.", "Click a day to open it.") : "", g: T("Her nokta bir günün ortalaması. Tıklayınca o gün açılır.", "Each point is a daily average. Click to open that day."), h: T("Her basamak bir haftanın ortalaması. Tıklayınca o hafta açılır.", "Each step is a weekly average. Click to open that week."), a: T("Her basamak bir ayın ortalaması. Tıklayınca o ay açılır.", "Each step is a monthly average. Click to open that month."), y: T("Her basamak bir yılın, eldeki günlerinin ortalaması.", "Each step is a yearly average over the days available.") }[c];
     $("onceki").disabled = a <= 0; $("sonraki").disabled = b >= N - 1;
     $("t0").value = iso(a); $("t1").value = iso(b);
+    document.querySelectorAll("#cozunurluk button").forEach(function (q) { q.setAttribute("aria-pressed", String(q.dataset.c === c)); });
     document.querySelectorAll("#aralik button").forEach(function (q) { q.setAttribute("aria-pressed", String(q.dataset.r === SAPTA.mod)); });
     document.querySelectorAll("#serit button").forEach(function (q) { q.setAttribute("aria-pressed", String(+q.dataset.g >= a && +q.dataset.g <= b)); });
-    function yer(e) { var r = svg.getBoundingClientRect(); return Math.max(0, Math.min(Y.length - 1, Math.round((e.clientX - r.left - o.L) / (o.w - o.L - o.R) * (Y.length - 1)))); }
+    function yer(e) { var r = svg.getBoundingClientRect(), x = e.clientX - r.left, h = (x - o.L) / W * (c === "s" ? H - 1 : H); if (c === "s") return K[Math.max(0, Math.min(H - 1, Math.round(h)))]; for (var i = 0; i < K.length; i++) if (h < K[i].h1) return K[i]; return K[K.length - 1]; }
+    function kovaAd(k) {
+      if (c === "s") return (ns > 1 ? ad(gunT(k.a)) + " " : T("Saat ", "")) + ss2(String(k.h0 % 24).padStart(2, "0") + ":00");
+      if (c === "g") return adGun(k.a);
+      if (c === "a" ) return AYLAR[DIL][gunT(k.a).getUTCMonth()] + " " + gunT(k.a).getUTCFullYear();
+      return ad(gunT(k.a)) + " – " + ad(gunT(k.b));
+    }
     svg.onpointermove = function (e) {
-      var i = yer(e), sag = o.x(i) > o.w * .6, st = [[T("Gerçekleşen ", "Actual "), Y[i], "#fff"], [T("Tahmin ", "Forecast "), M[i], "#9db2ff"]], h = 30 + 22 * (naif ? 3 : 2); if (naif) st.push([T("Naif ", "Naive "), V[i], "#f2a65a"]);
-      var bs = gl ? adGun(a + i) : (ns > 1 ? ad(gunT(a + Math.floor(i / 24))) + " " : T("Saat ", "")) + ss2(String(i % 24).padStart(2, "0") + ":00");
-      $("imlec").innerHTML = '<line x1="' + o.x(i) + '" x2="' + o.x(i) + '" y1="' + o.T + '" y2="' + (o.h - o.B) + '" stroke="currentColor"/>' +
-        '<g transform="translate(' + (o.x(i) + (sag ? -206 : 10)) + "," + (o.h - o.B - h - 8) + ')"><rect width="196" height="' + h + '" fill="#111" rx="4"/><text x="12" y="21" style="fill:#fff;font-weight:700">' + bs + "</text>" + st.map(function (x, q) { return '<text x="12" y="' + (43 + 22 * q) + '" style="fill:' + x[2] + '">' + x[0] + f(x[1]) + " TL</text>"; }).join("") + "</g>";
+      var k = yer(e), sag = k.x > o.w * .6, st = [[T("Gerçekleşen ", "Actual "), k.g, "#fff"], [T("Tahmin ", "Forecast "), k.m, "#a9cdf7"]], h = 30 + 22 * (naif ? 3 : 2); if (naif) st.push([T("Naif ", "Naive "), k.n, "#f8c48d"]);
+      $("imlec").innerHTML = (basamak ? '<rect class="kovasec" x="' + o.X(k.h0) + '" width="' + (o.X(k.h1) - o.X(k.h0)) + '" y="' + o.T + '" height="' + (o.h - o.B - o.T) + '"/>' : '<line x1="' + k.x + '" x2="' + k.x + '" y1="' + o.T + '" y2="' + (o.h - o.B) + '" stroke="currentColor"/>') +
+        '<g transform="translate(' + (k.x + (sag ? -206 : 10)) + "," + (o.h - o.B - h - 8) + ')"><rect width="196" height="' + h + '" fill="#474d56" rx="6"/><text x="12" y="21" style="fill:#fff;font-weight:700">' + kovaAd(k) + "</text>" + st.map(function (x, q) { return '<text x="12" y="' + (43 + 22 * q) + '" style="fill:' + x[2] + '">' + x[0] + f(x[1]) + " TL</text>"; }).join("") + "</g>";
     };
     svg.onpointerleave = function () { $("imlec").innerHTML = ""; };
-    svg.onclick = gl ? function (e) { sec_(a + yer(e)); } : null; svg.style.cursor = gl ? "pointer" : "";
+    svg.onclick = ns > 1 && c !== "y" ? function (e) { var k = yer(e); coz = null; if (c === "h") donemSec("hafta", k.b); else if (c === "a") donemSec("ay", k.b); else sec_(k.a); } : null; svg.style.cursor = svg.onclick ? "pointer" : "";
     fircaCiz();
+  }
+  function cozSec(c) {
+    var ns = SAPTA.b - SAPTA.a + 1; coz = c;
+    if (EN[c] > ns) { if (c === "g") return donemSec("ay", SAPTA.b); if (c === "y") return ayarla(0, N - 1, ""); return donemSec("yil", Math.max(SAPTA.b, Math.min(N - 1, 364))); }
+    anaCiz();
   }
   function aralikAd() {
     var a = SAPTA.a, b = SAPTA.b, x = gunT(a), y = gunT(b); if (a === b) return adGun(a, true);
@@ -113,7 +158,7 @@
     var t = gunT(g), h = (t.getUTCDay() + 6) % 7;
     if (mod === "gun") return ayarla(g, g, mod);
     if (mod === "hafta") return ayarla(g - h, g - h + 6, mod);
-    if (mod === "yil") return ayarla(g - 364, g, mod);
+    if (mod === "yil") { g = Math.max(g, Math.min(N - 1, 364)); return ayarla(g - 364, g, mod); }
     var i = g - t.getUTCDate() + 1, s = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); ayarla(i, i + s - 1, mod);
   }
   function adim(y) {
@@ -211,19 +256,19 @@
   /* ---- yıl halısı ---- */
   var mod = "gercek", ham;
   function kar(a, b, t) { return [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * t); }); }
-  function renk(t) { return t < .55 ? kar([232, 238, 255], [66, 104, 240], t / .55) : kar([66, 104, 240], [8, 18, 74], (t - .55) / .45); }
+  function renk(t) { return t < .55 ? kar([233, 242, 254], [134, 182, 240], t / .55) : kar([134, 182, 240], [46, 98, 178], (t - .55) / .45); }
   function haliCiz() {
     var c = $("hali"), W = N, x; c.width = W; c.height = 24; x = c.getContext("2d"); ham = x.createImageData(W, 24);
     for (var g = 0; g < N; g++) { var y = dil("gercek", g), m = modelGun(g), tv = tavan(g); for (var h = 0; h < 24; h++) {
       var v = mod === "gercek" ? y[h] : m[h], r = [128, 128, 128];
-      if (v != null) r = mod === "fark" ? kar([240, 240, 238], [214, 0, 108], Math.min(1, Math.abs(m[h] - y[h]) / 2000)) : v <= 1 ? [255, 214, 10] : v >= tv - 1 ? [230, 30, 40] : renk(v / tv);
+      if (v != null) r = mod === "fark" ? kar([240, 240, 238], [219, 92, 150], Math.min(1, Math.abs(m[h] - y[h]) / 2000)) : v <= 1 ? [255, 214, 84] : v >= tv - 1 ? [240, 124, 104] : renk(v / tv);
       var p = 4 * (h * W + g); ham.data[p] = r[0]; ham.data[p + 1] = r[1]; ham.data[p + 2] = r[2]; ham.data[p + 3] = 255; } }
     haliIsaret();
-    var g1 = "linear-gradient(90deg,#e8eeff,#4268f0 55%,#08124a)";
-    $("hali-acik").innerHTML = mod === "fark" ? "<span>" + T("Tam isabet", "Spot on") + " <i class='uz' style='background:linear-gradient(90deg,#f0f0ee,#d6006c)'></i> " + T("2.000 TL ve üstü sapma", "off by 2,000 TL or more") + "</span>" :
-      "<span><i style='background:#ffd60a'></i>" + T("0 TL, elektrik bedava", "0 TL, free electricity") + "</span><span>" + T("Ucuz", "Cheap") + " <i class='uz' style='background:" + g1 + "'></i> " + T("pahalı", "expensive") + "</span><span><i style='background:#e61e28'></i>" + T("Azami fiyata dayandı", "Hit the price cap") + "</span>";
+    var g1 = "linear-gradient(90deg,#e9f2fe,#86b6f0 55%,#2e62b2)";
+    $("hali-acik").innerHTML = mod === "fark" ? "<span>" + T("Tam isabet", "Spot on") + " <i class='uz' style='background:linear-gradient(90deg,#f0f0ee,#db5c96)'></i> " + T("2.000 TL ve üstü sapma", "off by 2,000 TL or more") + "</span>" :
+      "<span><i style='background:#ffd654'></i>" + T("0 TL, elektrik bedava", "0 TL, free electricity") + "</span><span>" + T("Ucuz", "Cheap") + " <i class='uz' style='background:" + g1 + "'></i> " + T("pahalı", "expensive") + "</span><span><i style='background:#f07c68'></i>" + T("Azami fiyata dayandı", "Hit the price cap") + "</span>";
   }
-  function haliIsaret() { if (!ham) return; var x = $("hali").getContext("2d"); x.putImageData(ham, 0, 0); x.fillStyle = "#ffd60a"; x.fillRect(SAPTA.a, 0, SAPTA.b - SAPTA.a + 1, 1); x.fillRect(SAPTA.a, 23, SAPTA.b - SAPTA.a + 1, 1); }
+  function haliIsaret() { if (!ham) return; var x = $("hali").getContext("2d"); x.putImageData(ham, 0, 0); x.fillStyle = "#3f454d"; x.fillRect(SAPTA.a, 0, SAPTA.b - SAPTA.a + 1, 1); x.fillRect(SAPTA.a, 23, SAPTA.b - SAPTA.a + 1, 1); }
   function halifon() {
     var s = "", sf = 0, tv = 0; for (var g = 0; g < N; g++) { var t = gunT(g); if (t.getUTCDate() === 1) s += '<span style="left:' + 100 * g / N + '%">' + AYLAR[DIL][t.getUTCMonth()].slice(0, 3) + (g === 0 || t.getUTCMonth() === 0 ? " " + t.getUTCFullYear() : "") + "</span>"; }
     $("hali-ay").innerHTML = s;
@@ -244,18 +289,21 @@
   }
 
   /* ---- batarya (motor: batarya.js) ---- */
-  var bV, bK = {}, bs = 2;
-  function batHesap(k) {
+  var bV, bK = {}, bs = 2, bc = 1;
+  function batHesap(k, c) {
     if (!bV) { bV = { g: [], m: [], n: [] }; for (var g = 0; g < NT; g++) { bV.g.push(dil("gercek", g)); bV.m.push(dil("ort", g)); bV.n.push(dil("gercek", Math.max(0, gunT(g).getUTCDay() === 0 ? g - 7 : g - 1))); } }
     var gun = bV.g.map(function (x, i) { return i; });
-    return [bV.n, bV.m, bV.g].map(function (p) { return Batarya.hesap({ gercek: bV.g, tahmin: p }, k, gun); });
+    return [bV.n, bV.m, bV.g].map(function (p) { return Batarya.hesap({ gercek: bV.g, tahmin: p }, k, gun, c); });
   }
   function batarya() {
-    var mw = +$("mw").value, t = bK[bs] || (bK[bs] = batHesap(bs)), q = t[1], B = Batarya.sabitler; $("mw-y").textContent = mw + " MW";
+    var mw = +$("mw").value, t = bK[bs + "-" + bc] || (bK[bs + "-" + bc] = batHesap(bs, bc)), q = t[1], B = Batarya.sabitler; $("mw-y").textContent = mw + " MW";
+    document.querySelectorAll("#boy button").forEach(function (b) { b.innerHTML = T(b.dataset.s + " saatlik", b.dataset.s + "-hour") + " <small>" + f(b.dataset.s * mw) + " MWh</small>"; });
+    var Eu = bs * .8, n1 = 0, n2 = 0, n3 = 0; q.gunluk.forEach(function (x) { var e = x.bos / Eu; if (e > .01) n1++; if (e > 1.02) n2++; if (e > 2.02) n3++; });
+    $("bat-boy").textContent = T("Boy, bataryanın tam güçte kaç saat elektrik verebildiğidir; işlem sayısı değildir. " + bs + " saatlik batarya " + f(mw) + " MW güçle " + f(bs * mw) + " MWh saklar. Boyu uzun batarya bir al-satta daha çok elektrik taşıdığı için daha çok kazanır, ama satın alması da daha pahalıdır.", "Size is how many hours the battery can deliver at full power, not the number of trades. A " + bs + "-hour battery with " + f(mw) + " MW stores " + f(bs * mw) + " MWh. A longer battery moves more electricity per trade and so earns more, but it also costs more to buy.");
     function tl(x) { x *= mw; var a = Math.abs(x); return a >= 1e6 ? f(x / 1e6, a < 1e7 ? 2 : 1) + T(" milyon TL", " million TL") : T(f(x / 1e3) + " bin TL", f(Math.round(x / 1e3) * 1e3) + " TL"); }
     function yak(x) { return T("Fiyatı önceden bilse elde edeceği işletme kârının ", "It captures ") + yz(100 * x.isl / t[2].isl) + T(" kadarını yakalar.", " of the operating profit possible with perfect knowledge."); }
     $("bat").innerHTML = "<div><h3>" + T("Dünün fiyatına bakarak", "Looking at yesterday's price") + "</h3><strong>" + tl(t[0].net) + "</strong><p>" + yak(t[0]) + "</p></div><div class='m'><h3>" + T("Modelin tahminiyle", "With the model's forecast") + "</h3><strong>" + tl(t[1].net) + "</strong><p>" + yak(t[1]) + "</p></div><div><h3>" + T("Geleceği bilseydi", "Knowing the future") + "</h3><strong>" + tl(t[2].net) + "</strong><p>" + T("Ulaşılabilecek üst sınır.", "The upper limit.") + "</p></div>";
-    $("bat-ozet").textContent = T("Tahminin katkısı yılda " + tl(t[1].net - t[0].net) + ". ", "The forecast adds " + tl(t[1].net - t[0].net) + " a year. ") + (q.net < 0 ? T("Bu boyutta fiyat farkından kazanç, güç başına ödenen sabit şebeke bedelini karşılamıyor.", "At this size, earnings from price differences do not cover the fixed grid fee charged per MW.") : T("Bataryanın yatırım bedeli bu hesapta yok.", "The cost of buying the battery is not included.")) + (mw > 20 ? T(" Büyük bataryanın fiyatı kendisi de etkileyeceği hesaba katılmadı.", " A large battery would also move the price itself, which is not modelled.") : "");
+    $("bat-ozet").textContent = T(NT + " günde " + n1 + " gün işlem yapıldı. " + (bc === 1 ? "" : n2 + " gün ikinci bir al-sat daha yapıldı, " + (bc > 2 ? (n3 ? n3 + " gün üçüncüsü de. " : "üçüncüsü hiçbir gün maliyetini karşılamadı. ") : "diğer günler tek al-sat yetti. ")), "It traded on " + n1 + " of " + NT + " days. " + (bc === 1 ? "" : "A second trade was made on " + n2 + " days" + (bc > 2 ? (n3 ? ", a third on " + n3 + ". " : ", a third was never worth its cost. ") : ". "))) + T("Tahminin katkısı yılda " + tl(t[1].net - t[0].net) + ". ", "The forecast adds " + tl(t[1].net - t[0].net) + " a year. ") + (q.net < 0 ? T("Bu boyutta fiyat farkından kazanç, güç başına ödenen sabit şebeke bedelini karşılamıyor.", "At this size, earnings from price differences do not cover the fixed grid fee charged per MW.") : T("Bataryanın yatırım bedeli bu hesapta yok.", "The cost of buying the battery is not included.")) + (mw > 20 ? T(" Büyük bataryanın fiyatı kendisi de etkileyeceği hesaba katılmadı.", " A large battery would also move the price itself, which is not modelled.") : "");
     var k = [[T("Satış geliri", "Sales revenue"), q.satis, ""], [T("Elektrik alışı", "Electricity purchases"), -q.alis, "gid"], [T("Şebeke ve piyasa ücreti, MWh başına", "Grid and market fees per MWh"), -q.bedel, "gid"], [T("Sabit şebeke bedeli, MW başına", "Fixed grid fee per MW"), -q.sabit, "gid"], [T("Hücre yıpranması", "Cell wear"), -q.yip, "gid"], [T("Bekleme ve soğutma tüketimi", "Standby consumption"), -q.bek, "gid"]], y = 0, en = q.satis, alt = Math.min(0, q.net), top = en - alt;
     function sol(v) { return 100 * (v - alt) / top; }
     $("dokum").innerHTML = k.map(function (x) { var a = y; y += x[1]; return "<div><span>" + x[0] + "</span><span class='ray'><i class='" + x[2] + "' style='left:" + sol(Math.min(a, y)) + "%;width:" + 100 * Math.abs(x[1]) / top + "%'></i></span><b>" + tl(x[1]) + "</b></div>"; }).join("") + "<div class='son'><span>" + T("Net", "Net") + "</span><span class='ray'><i class='net' style='left:" + sol(Math.min(0, q.net)) + "%;width:" + Math.max(.4, 100 * Math.abs(q.net) / top) + "%'></i></span><b>" + tl(q.net) + "</b></div>";
@@ -264,7 +312,7 @@
       T("Şebeke: TEİAŞ 2026 iletim tarifesi (EPDK 14204 sayılı karar). Çekişte " + f(B.cekis, 1) + ", verişte " + f(B.veris, 2) + " TL/MWh; ayrıca iki yön için yılda yaklaşık " + f(B.sabit) + " TL/MW. Sabit kısım bölgeye göre değişir.", "Grid: TEİAŞ 2026 transmission tariff (EPDK decision 14204). " + f(B.cekis, 1) + " TL/MWh when charging, " + f(B.veris, 2) + " when discharging, plus roughly " + f(B.sabit) + " TL/MW a year for both directions. The fixed part varies by region."),
       T("Piyasa işlem ücreti: MWh başına " + f(B.piyasa) + " TL varsayım. EPİAŞ'ın 2026 gelir tavanından çıkan birkaç liralık düzeyin üstünde tutuldu.", "Market fee: an assumed " + f(B.piyasa) + " TL per MWh, set slightly above the level implied by EPİAŞ's 2026 revenue cap."),
       T("Yıpranma: hücre yenileme bedeli " + f(B.hucre) + " $/kWh (BloombergNEF, Aralık 2026), " + f(B.omur) + " çevrim ömür (EVE MB31 veri sayfası), kur " + f(B.kur, 2) + " TL.", "Wear: cell replacement at $" + f(B.hucre) + "/kWh (BloombergNEF, December 2026), a life of " + f(B.omur) + " cycles (EVE MB31 data sheet), " + f(B.kur, 2) + " TL per dollar."),
-      T("Teknik: LFP batarya, yüzde 10–90 doluluk, günde en çok bir çevrim, hücre verimi 2 saatlikte yaklaşık yüzde 94, dönüştürücü ve soğutma kayıpları ayrıca. Beklenen kâr maliyeti karşılamıyorsa o gün çalışmaz.", "Technical: LFP battery, 10–90% state of charge, at most one cycle a day, about 94% cell efficiency for 2 hours, converter and cooling losses on top. It stays idle on days when the expected profit does not cover the costs."),
+      T("Teknik: LFP batarya, yüzde 10–90 doluluk, günde en çok seçtiğiniz kadar al-sat, hücre verimi 2 saatlikte yaklaşık yüzde 94, dönüştürücü ve soğutma kayıpları ayrıca. Beklenen kâr maliyeti karşılamıyorsa o gün çalışmaz.", "Technical: LFP battery, 10–90% state of charge, at most the number of trades you choose per day, about 94% cell efficiency for 2 hours, converter and cooling losses on top. It stays idle on days when the expected profit does not cover the costs."),
       T("Dahil olmayanlar: yatırım bedeli, faiz, vergi, personel, dengesizlik bedeli ve yan hizmet geliri.", "Not included: investment, interest, tax, staff, imbalance costs and ancillary service revenue."),
       T("Dünün fiyatına bakan yöntem, pazar günleri geçen pazara bakar.", "The yesterday method looks at the previous Sunday on Sundays.")
     ].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>";
@@ -303,7 +351,8 @@
     $("t0").min = $("t1").min = iso(0); $("t0").max = $("t1").max = iso(N - 1);
     hepsi(true); oyunYeni(N - 4); fircaKur();
     $("onceki").onclick = function () { adim(-1); }; $("sonraki").onclick = function () { adim(1); };
-    document.querySelectorAll("#aralik button").forEach(function (b) { b.onclick = function () { donemSec(b.dataset.r, SAPTA.b); }; });
+    document.querySelectorAll("#aralik button").forEach(function (b) { b.onclick = function () { var r = b.dataset.r; if (coz && EN[coz] > { gun: 1, hafta: 7, ay: 28, yil: 365 }[r]) coz = null; donemSec(r, SAPTA.b); }; });
+    document.querySelectorAll("#cozunurluk button").forEach(function (b) { b.onclick = function () { cozSec(b.dataset.c); }; });
     $("t0").onchange = function () { if (this.value) { var a = idx(this.value); ayarla(a, Math.max(a, SAPTA.b)); } }; $("t1").onchange = function () { if (this.value) { var b = idx(this.value); ayarla(Math.min(SAPTA.a, b), b); } };
     $("naif-ac").onclick = function () { naif = !naif; this.setAttribute("aria-pressed", String(naif)); naifYaz(); anaCiz(); };
     $("dil").onclick = function () { var y = T("en", "tr"); dilKur(y); try { localStorage.setItem("ptf-dil", y); } catch (e) {} try { history.replaceState(null, "", (y === "en" ? "?lang=en" : location.pathname) + location.hash); } catch (e) {} hepsi(); var g = O.g, a = O.a, ac = O.acik; oyunYeni(g); O.a = a; if (ac) { O.oyun--; if (O.yen) O.galip--; goster(); } else oyunCiz(); };
@@ -317,7 +366,7 @@
     $("hali").onclick = function (e) { var q = e.currentTarget.getBoundingClientRect(); sec_(Math.floor((e.clientX - q.left) / q.width * N), true); };
     function grup(s, fn) { document.querySelectorAll(s).forEach(function (b) { b.onclick = function () { document.querySelectorAll(s).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); fn(b.dataset); }; }); }
     grup("#yil .secim button", function (x) { mod = x.m; haliCiz(); });
-    grup("#batarya .secim button", function (x) { bs = +x.s; batarya(); });
+    grup("#boy button", function (x) { bs = +x.s; batarya(); }); grup("#alsat button", function (x) { bc = +x.n; batarya(); });
     $("mw").oninput = batarya;
     var z, en = innerWidth; addEventListener("resize", function () { if (innerWidth === en) return; en = innerWidth; clearTimeout(z); z = setTimeout(function () { anaCiz(); oyunCiz(); }, 120); });
     var sk = document.querySelector("#yil .kay"); sk.scrollLeft = sk.scrollWidth; var s2 = $("serit").parentNode; s2.scrollLeft = s2.scrollWidth;

@@ -2,9 +2,9 @@
 
 Türkiye gün öncesi piyasasının saatlik fiyatını (PTF, Piyasa Takas Fiyatı) piyasa açıklamadan yaklaşık 20 saat önce tahmin eden modelimin herkese açık, her gün güncellenen karnesi.
 
-**Site: https://emiracar259-del.github.io/ptf-tahmin-performans/**
+**Site: https://emiracar259-del.github.io/ptf-tahmin-performans/** · [English version](https://emiracar259-del.github.io/ptf-tahmin-performans/?lang=en)
 
-[![Tahmin ve gerçekleşen fiyat, 24 Aralık 2026](assets/onizleme-v2.png)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
+[![PTF tahmin karnesi](assets/onizleme-v3.jpg)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
 
 > **In English:** Public track record of my hourly day-ahead electricity price forecasts for the Turkish market (EPİAŞ). Forecasts are made two days ahead, about 20 hours before the prices are published. Mean absolute error over a 12-month walk-forward test is 302 TL/MWh, 45% below a naive benchmark. A SHA-256 commitment of each new forecast is published before the auction and opened once prices are known. Results only; model code and features are not shared.
 
@@ -25,10 +25,10 @@ Bugünkü model 17 Kasım 2026'dan beri canlı çalışıyor. Güncel canlı son
 
 ## Sitede neler var?
 
-- Gün gün tahmin ile gerçekleşen fiyat
-- Modele karşı oyun: bir günün fiyat eğrisini siz çizin, modelle karşılaştırın
+- Tahmin ile gerçekleşen fiyat: gün, hafta, ay, yıl ya da seçtiğiniz iki tarih arası
 - Son bir yılın her saati tek resimde
-- Aynı tahminin bir bataryaya kazandıracağı gelir
+- Modele karşı oyun: bir günün fiyat eğrisini siz çizin, modelle karşılaştırın
+- Aynı tahminin bir bataryaya kazandıracağı net tutar
 - Her akşam yayımlanan tahmin mührü
 
 ## Tahmin nasıl yapılıyor?
@@ -54,6 +54,18 @@ for m in json.load(open('data/muhur.json'))['muhurler']:
 ```
 
 Özetin ne zaman yayımlandığı dosyanın [commit geçmişinde](https://github.com/emiracar259-del/ptf-tahmin-performans/commits/main/data/muhur.json) görülür.
+
+## Batarya hesabı
+
+1 MW / 2 MWh batarya, testin 12 ayında gerçekleşen fiyatlarla çalıştırıldı. Karar tahminle verilir, para gerçekleşen fiyatla hesaplanır.
+
+| Karar neye göre? | Yıllık net (bin TL) |
+|---|---:|
+| Bir önceki günün fiyatı | 70 |
+| **Modelin tahmini** | **232** |
+| Fiyatı önceden bilmek (üst sınır) | 332 |
+
+Net tutardan elektrik alışı, TEİAŞ 2026 iletim bedelleri, piyasa işlem ücreti (varsayım), hücre yıpranması ve bekleme tüketimi düşülmüştür. Bataryanın yatırım bedeli, faiz, vergi ve personel dahil değildir. Bütün sayılar ve kaynaklar sitede, hesap `assets/batarya.js` dosyasında.
 
 ## Veri
 

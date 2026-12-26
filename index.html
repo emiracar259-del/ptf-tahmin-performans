@@ -10,13 +10,13 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://emiracar259-del.github.io/ptf-tahmin-performans/">
-<meta property="og:image" content="https://emiracar259-del.github.io/ptf-tahmin-performans/assets/onizleme-v4.jpg">
+<meta property="og:image" content="https://emiracar259-del.github.io/ptf-tahmin-performans/assets/onizleme-v5.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffdc4a'/%3E%3Cpath d='M4 21l6-9 5 6 4-12 9 15' fill='none' stroke='%23111' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/archivo-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
 </head>
 <body>
 
@@ -43,7 +43,7 @@
 
 <header class="ust" id="ust">
   <div class="giris">
-    <h1 data-e="I forecast Türkiye's electricity price about 20 hours before the market announces it.">Elektriğin fiyatını, piyasa açıklamadan yaklaşık 20 saat önce yazıyorum.</h1>
+    <h1 data-e="I forecast Türkiye's electricity price 20 hours before the market announces it.">Elektriğin fiyatını, piyasa açıklamadan 20 saat önce tahmin ediyorum.</h1>
     <p data-e="In Türkiye every hour of electricity has its own price, the market clearing price, known locally as PTF. Every evening my model forecasts all 24 of them for the day after tomorrow. The good days and the bad days are both here.">Türkiye'de elektriğin her saatinin ayrı bir fiyatı var. Adı PTF, Piyasa Takas Fiyatı. Modelim bu 24 fiyatı her akşam iki gün sonrası için tahmin ediyor. Tuttuğu günler de, tutmadığı günler de burada.</p>
     <div class="dugmeler"><a class="dolu" href="#grafik" data-e="See the forecasts">Tahminleri incele</a><a class="bos" href="#oyun" data-e="Play against the model">Modele karşı oyna</a></div>
   </div>
@@ -52,10 +52,11 @@
 <main>
 <section class="kart" id="grafik" aria-labelledby="ara-ad">
   <div class="ust-sira">
-    <div class="gezgin">
+    <div class="sol"><div class="gezgin">
       <button type="button" id="onceki">‹</button><button type="button" id="sonraki">›</button>
       <h2 id="ara-ad" aria-live="polite">Yükleniyor</h2>
     </div>
+    <div class="tarih"><label><span data-e="From">Başlangıç</span><input type="date" id="t0"></label><label><span data-e="To">Bitiş</span><input type="date" id="t1"></label></div></div>
     <div class="ayarlar">
       <div class="ayr"><span data-e="Averages">Ortalama</span><div class="secim" id="cozunurluk" role="group" aria-label="Fiyat ortalaması" data-e-aria="Price averaging"><button type="button" data-c="s" aria-pressed="true" data-e="Hourly">Saatlik</button><button type="button" data-c="g" aria-pressed="false" data-e="Daily">Günlük</button><button type="button" data-c="h" aria-pressed="false" data-e="Weekly">Haftalık</button><button type="button" data-c="a" aria-pressed="false" data-e="Monthly">Aylık</button><button type="button" data-c="y" aria-pressed="false" data-e="Yearly">Yıllık</button></div></div>
       <div class="ayr"><span data-e="Range">Aralık</span><div class="secim" id="aralik" role="group" aria-label="Görünüm aralığı" data-e-aria="View range"><button type="button" data-r="gun" aria-pressed="true" data-e="Day">Gün</button><button type="button" data-r="hafta" aria-pressed="false" data-e="Week">Hafta</button><button type="button" data-r="ay" aria-pressed="false" data-e="Month">Ay</button><button type="button" data-r="yil" aria-pressed="false" data-e="Year">Yıl</button></div></div>
@@ -72,7 +73,7 @@
   <svg id="ana-grafik" class="grafik" role="img"></svg>
   <div class="firca-kap">
     <svg id="firca" role="img"></svg>
-    <div class="tarih"><label><span data-e="From">Başlangıç</span><input type="date" id="t0"></label><label><span data-e="To">Bitiş</span><input type="date" id="t1"></label><small data-e="Drag the yellow window or its edges, or pick two dates.">Sarı pencereyi ya da kenarlarını sürükleyin, isterseniz iki tarih seçin.</small></div>
+    <small class="firca-not" data-e="Drag the yellow window or its edges.">Sarı pencereyi ya da kenarlarını sürükleyin.</small>
   </div>
 </section>
 
@@ -160,7 +161,7 @@
   <p data-e="Emirhan Acar. Statistics graduate, electricity market analyst and data scientist. Istanbul.">Emirhan Acar. İstatistik mezunu, elektrik piyasası analisti ve veri bilimci. İstanbul.</p>
   <p class="dugmeler"><a class="koyu" href="https://www.linkedin.com/in/emirhan-acar-87893a246" data-e="Message me on LinkedIn">LinkedIn'den yazın</a><a href="https://github.com/emiracar259-del/ptf-tahmin-performans" data-e="Browse the repository">Depoyu inceleyin</a></p>
 </footer>
-<script src="assets/batarya.js?v=30"></script>
-<script src="assets/app.js?v=30"></script>
+<script src="assets/batarya.js?v=31"></script>
+<script src="assets/app.js?v=31"></script>
 </body>
 </html>

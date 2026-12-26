@@ -299,7 +299,7 @@
     var mw = +$("mw").value, t = bK[bs + "-" + bc] || (bK[bs + "-" + bc] = batHesap(bs, bc)), q = t[1], B = Batarya.sabitler; $("mw-y").textContent = mw + " MW";
     document.querySelectorAll("#boy button").forEach(function (b) { b.innerHTML = T(b.dataset.s + " saatlik", b.dataset.s + "-hour") + " <small>" + f(b.dataset.s * mw) + " MWh</small>"; });
     var Eu = bs * .8, n1 = 0, n2 = 0, n3 = 0; q.gunluk.forEach(function (x) { var e = x.bos / Eu; if (e > .01) n1++; if (e > 1.02) n2++; if (e > 2.02) n3++; });
-    $("bat-boy").textContent = T("Boy, bataryanın tam güçte kaç saat elektrik verebildiğidir; işlem sayısı değildir. " + bs + " saatlik batarya " + f(mw) + " MW güçle " + f(bs * mw) + " MWh saklar. Boyu uzun batarya bir al-satta daha çok elektrik taşıdığı için daha çok kazanır, ama satın alması da daha pahalıdır.", "Size is how many hours the battery can deliver at full power, not the number of trades. A " + bs + "-hour battery with " + f(mw) + " MW stores " + f(bs * mw) + " MWh. A longer battery moves more electricity per trade and so earns more, but it also costs more to buy.");
+    $("bat-boy").textContent = T("Boy, bataryanın tam güçte kaç saat elektrik verebildiğidir; işlem sayısı değildir. " + bs + " saatlik batarya " + f(mw) + " MW güçle " + f(bs * mw) + " MWh saklar, bir saatte en çok " + f(mw) + " MWh verir. Boyu uzun batarya bir al-satta daha çok elektrik taşıdığı için daha çok kazanır, ama satın alması da daha pahalıdır.", "Size is how many hours the battery can deliver at full power, not the number of trades. A " + bs + "-hour battery with " + f(mw) + " MW stores " + f(bs * mw) + " MWh and delivers at most " + f(mw) + " MWh in one hour. A longer battery moves more electricity per trade and so earns more, but it also costs more to buy.");
     function tl(x) { x *= mw; var a = Math.abs(x); return a >= 1e6 ? f(x / 1e6, a < 1e7 ? 2 : 1) + T(" milyon TL", " million TL") : T(f(x / 1e3) + " bin TL", f(Math.round(x / 1e3) * 1e3) + " TL"); }
     function yak(x) { return T("Fiyatı önceden bilse elde edeceği işletme kârının ", "It captures ") + yz(100 * x.isl / t[2].isl) + T(" kadarını yakalar.", " of the operating profit possible with perfect knowledge."); }
     $("bat").innerHTML = "<div><h3>" + T("Dünün fiyatına bakarak", "Looking at yesterday's price") + "</h3><strong>" + tl(t[0].net) + "</strong><p>" + yak(t[0]) + "</p></div><div class='m'><h3>" + T("Modelin tahminiyle", "With the model's forecast") + "</h3><strong>" + tl(t[1].net) + "</strong><p>" + yak(t[1]) + "</p></div><div><h3>" + T("Geleceği bilseydi", "Knowing the future") + "</h3><strong>" + tl(t[2].net) + "</strong><p>" + T("Ulaşılabilecek üst sınır.", "The upper limit.") + "</p></div>";
@@ -319,20 +319,35 @@
   }
 
   /* ---- mühür ---- */
+  var eskiAcik = false;
   function muhur(M) {
-    var a = (M.muhurler || []).slice().reverse(), kapali = a.filter(function (m) { return !m.metin; }), acik = a.filter(function (m) { return m.metin; }).slice(0, 3), H = "https://github.com/emiracar259-del/ptf-tahmin-performans/commits/main/data/muhur.json";
+    var a = (M.muhurler || []).slice().sort(function (x, y) { return x.gun < y.gun ? 1 : -1; }), son = a[0], eski = a.slice(1), H = "https://github.com/emiracar259-del/ptf-tahmin-performans/commits/main/data/muhur.json";
     function zaman(m) { return ad(new Date(m.zaman.slice(0, 10) + "T00:00:00Z")) + " " + ss2(m.zaman.slice(11)); }
-    var h = kapali.map(function (m) { return "<article><h3>" + esc(adGun(idx(m.gun), true)) + T(": tahmin mühürlü", ": forecast sealed") + "</h3><code>" + esc(m.ozet) + "</code><p>" + T("Gönderildi: ", "Sent: ") + esc(zaman(m)) + T(". Açılacağı an: ", ". Opens: ") + ad(gunT(idx(m.gun) - 1)) + T(" 14.00, fiyatla birlikte.", " 14:00, together with the price.") + " <a href='" + H + "'>" + T("GitHub zaman damgası", "GitHub timestamp") + "</a></p></article>"; }).join("");
-    h += acik.map(function (m, i) { return "<article class='ac' id='ac" + i + "'><h3>" + esc(adGun(idx(m.gun), true)) + T(": mühür açıldı", ": seal opened") + "</h3><code>" + esc(m.ozet) + "</code><p>" + T("Gönderildi: ", "Sent: ") + esc(zaman(m)) + ". " + T("Kontrol ediliyor…", "Checking…") + "</p></article>"; }).join("");
-    if (!a.length) h = "<article><h3>" + T("Mühürler şu anda yüklenemedi", "Seals could not be loaded right now") + "</h3></article>";
-    $("muhurler").innerHTML = h;
-    acik.forEach(function (m, i) {
-      if (!window.crypto || !crypto.subtle) return;
+    function kontrol(m, yaz) {
+      if (!window.crypto || !crypto.subtle) return yaz(null);
       crypto.subtle.digest("SHA-256", new TextEncoder().encode(m.metin)).then(function (b) {
-        var o = [].map.call(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join(""), v = m.metin.split("|")[2].split(",").map(Number), ok = o === m.ozet, ayni = sapma(v, modelGun(idx(m.gun))) === 0;
-        document.querySelector("#ac" + i + " p").textContent = T("Gönderildi: ", "Sent: ") + zaman(m) + ". " + (ok && ayni ? T("Tarayıcınız özeti yeniden hesapladı: birebir aynı. Tahmin o andan beri değişmemiş.", "Your browser recomputed the hash and it is identical. The forecast has not changed since.") : T("Özet ile yayımlanan tahmin uyuşmuyor.", "The hash does not match the published forecast."));
+        var o = [].map.call(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, "0"); }).join(""), v = m.metin.split("|")[2].split(",").map(Number);
+        yaz(o === m.ozet && sapma(v, modelGun(idx(m.gun))) === 0);
       });
-    });
+    }
+    if (!son) { $("muhurler").innerHTML = "<article><h3>" + T("Mühürler şu anda yüklenemedi", "Seals could not be loaded right now") + "</h3></article>"; return; }
+    var link = " <a href='" + H + "'>" + T("GitHub zaman damgası", "GitHub timestamp") + "</a>", gon = T("Gönderildi: ", "Sent: ") + esc(zaman(son));
+    $("muhurler").innerHTML = "<article" + (son.metin ? " class='ac'" : "") + "><h3>" + esc(adGun(idx(son.gun), true)) + (son.metin ? T(": mühür açıldı", ": seal opened") : T(": tahmin mühürlü", ": forecast sealed")) + "</h3><code>" + esc(son.ozet) + "</code><p>" + gon +
+      (son.metin ? ". <span id='son-k'></span>" : T(". Açılacağı an: ", ". Opens: ") + ad(gunT(idx(son.gun) - 1)) + T(" 14.00, fiyatla birlikte.", " 14:00, together with the price.")) + link + "</p></article>" +
+      (eski.length ? "<button type='button' id='eski-ac' aria-controls='eski'></button><ul class='eski' id='eski'></ul>" : "");
+    if (son.metin) kontrol(son, function (ok) { $("son-k").textContent = ok === null ? "" : ok ? T("Tarayıcınız özeti yeniden hesapladı: birebir aynı. Tahmin o andan beri değişmemiş.", "Your browser recomputed the hash and it is identical. The forecast has not changed since.") : T("Özet ile yayımlanan tahmin uyuşmuyor.", "The hash does not match the published forecast."); });
+    if (!eski.length) return;
+    function ciz() {
+      var u = $("eski"), b = $("eski-ac"); u.hidden = !eskiAcik; b.setAttribute("aria-expanded", String(eskiAcik));
+      b.textContent = eskiAcik ? T("Önceki mühürleri gizle", "Hide earlier seals") : T("Önceki mühürleri göster (" + eski.length + ")", "Show earlier seals (" + eski.length + ")");
+      if (!eskiAcik || u.firstChild) return;
+      eski.forEach(function (m) {
+        var l = document.createElement("li"); l.innerHTML = "<span class='d'>" + esc(adGun(idx(m.gun), true)) + "</span><span>" + T("Gönderildi: ", "Sent: ") + esc(zaman(m)) + "</span><span class='k'></span><code>" + esc(m.ozet) + "</code>"; u.appendChild(l);
+        var k = l.querySelector(".k"); if (!m.metin) { k.textContent = T("Henüz açılmadı", "Not opened yet"); return; }
+        kontrol(m, function (ok) { k.textContent = ok === null ? T("Mühür açıldı", "Seal opened") : ok ? T("✓ Açıldı, birebir aynı", "✓ Opened, identical") : T("✗ Uyuşmuyor", "✗ Does not match"); });
+      });
+    }
+    $("eski-ac").onclick = function () { eskiAcik = !eskiAcik; ciz(); }; ciz();
   }
 
   /* ---- dil ---- */

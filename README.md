@@ -4,7 +4,7 @@ Türkiye gün öncesi piyasasının saatlik fiyatını (PTF, Piyasa Takas Fiyat�
 
 **Site: https://emiracar259-del.github.io/ptf-tahmin-performans/** · [English version](https://emiracar259-del.github.io/ptf-tahmin-performans/?lang=en)
 
-[![PTF tahmin karnesi](assets/onizleme-v4.jpg)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
+[![PTF tahmin karnesi](assets/onizleme-v5.jpg)](https://emiracar259-del.github.io/ptf-tahmin-performans/)
 
 > **In English:** Public track record of my hourly day-ahead electricity price forecasts for the Turkish market (EPİAŞ). Forecasts are made two days ahead, about 20 hours before the prices are published. Mean absolute error over a 12-month walk-forward test is 302 TL/MWh, 45% below a naive benchmark. A SHA-256 commitment of each new forecast is published before the auction and opened once prices are known. Results only; model code and features are not shared.
 

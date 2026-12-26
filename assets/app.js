@@ -137,7 +137,7 @@
   }
   function aralikAd() {
     var a = SAPTA.a, b = SAPTA.b, x = gunT(a), y = gunT(b); if (a === b) return adGun(a, true);
-    if (SAPTA.mod === "ay") return AYLAR[DIL][y.getUTCMonth()] + " " + y.getUTCFullYear();
+    if (SAPTA.mod === "ay" && x.getUTCDate() === 1 && x.getUTCMonth() === y.getUTCMonth() && (b === N - 1 || gunT(b + 1).getUTCDate() === 1)) return AYLAR[DIL][y.getUTCMonth()] + " " + y.getUTCFullYear();
     return (x.getUTCFullYear() === y.getUTCFullYear() ? (x.getUTCMonth() === y.getUTCMonth() ? x.getUTCDate() : ad(x)) : ad(x, true)) + " – " + ad(y, true);
   }
   function donemAd(a, b) {
@@ -152,7 +152,7 @@
   }
   function ayarla(a, b, mod, anim) {
     a = Math.round(a); b = Math.round(b); var n = b - a; if (a < 0) { a = 0; if (!mod) b = n; } if (b > N - 1) { b = N - 1; if (!mod) a = Math.max(0, b - n); } if (b < a) b = a;
-    SAPTA = { a: a, b: b, mod: mod || (a === b ? "gun" : "") }; anaCiz(anim); haliIsaret();
+    SAPTA = { a: a, b: b, mod: mod || (a === b ? "gun" : "ozel") }; anaCiz(anim); haliIsaret();
   }
   function donemSec(mod, g) {
     var t = gunT(g), h = (t.getUTCDay() + 6) % 7;
@@ -161,10 +161,17 @@
     if (mod === "yil") { g = Math.max(g, Math.min(N - 1, 364)); return ayarla(g - 364, g, mod); }
     var i = g - t.getUTCDate() + 1, s = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); ayarla(i, i + s - 1, mod);
   }
+  /* g gününden k ay sonrası (ayın son gününü aşmaz) */
+  function ayEk(g, k) { var t = gunT(g), y = t.getUTCFullYear(), m = t.getUTCMonth() + k, e = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return Math.round((Date.UTC(y, m, Math.min(t.getUTCDate(), e)) - Date.parse(D.bas + "T00:00:00Z")) / 864e5); }
+  /* tarih kutuları: pencere boyu "Aralık" düğmesine göre; Özel'de iki tarih bağımsız */
+  function bastan(a) { var m = SAPTA.mod; if (m === "ozel") return ayarla(a, Math.max(a, SAPTA.b), m); ayarla(a, m === "hafta" ? a + 6 : m === "ay" ? ayEk(a, 1) - 1 : m === "yil" ? a + 364 : a, m); }
+  function sondan(b) { var m = SAPTA.mod; if (m === "ozel") return ayarla(Math.min(SAPTA.a, b), b, m); ayarla(m === "hafta" ? b - 6 : m === "ay" ? ayEk(b + 1, -1) : m === "yil" ? b - 364 : b, b, m); }
   function adim(y) {
     var s = SAPTA, n = s.b - s.a + 1;
-    if (s.mod === "gun") sec_(s.b + y); else if (s.mod === "hafta" || s.mod === "ay") donemSec(s.mod, Math.max(0, Math.min(N - 1, y < 0 ? s.a - 1 : s.b + 1)));
-    else { var d = y * Math.max(1, Math.min(n, 30)), a = s.a + d; a = Math.max(0, Math.min(N - n, a)); SAPTA = { a: a, b: a + n - 1, mod: s.mod }; anaCiz(); haliIsaret(); }
+    if (s.mod === "gun") sec_(s.b + y);
+    else if (s.mod === "hafta") { y < 0 ? sondan(s.a - 1) : bastan(s.b + 1); }
+    else if (s.mod === "ay") y < 0 ? (gunT(s.a).getUTCDate() === 1 ? donemSec("ay", s.a - 1) : sondan(s.a - 1)) : bastan(s.b + 1);
+    else { var d = s.mod === "yil" ? 365 : n, u = s.mod === "yil" ? 365 : n, a = Math.max(0, Math.min(N - u, s.a + y * d)); ayarla(a, a + u - 1, s.mod); }
   }
   function sec_(g, kaydir) { g = Math.max(0, Math.min(N - 1, g)); ayarla(g, g, "gun"); if (kaydir) $("grafik").scrollIntoView({ block: "start" }); }
 
@@ -187,7 +194,7 @@
       if (Math.min(da, db) < 14) t = { k: n === 0 ? "?" : da < db ? "a" : "b", g: g };
       else { if (g < SAPTA.a || g > SAPTA.b + 1) kay(g - n / 2, n); t = { k: "p", g: g, a: SAPTA.a, n: n }; }
     };
-    function kay(a, n) { a = Math.max(0, Math.min(N - 1 - n, Math.round(a))); if (a === SAPTA.a && n === SAPTA.b - SAPTA.a) return; SAPTA = { a: a, b: a + n, mod: n === 0 ? "gun" : n === 364 && SAPTA.mod === "yil" ? "yil" : "" }; anaCiz(); haliIsaret(); }
+    function kay(a, n) { a = Math.max(0, Math.min(N - 1 - n, Math.round(a))); if (a === SAPTA.a && n === SAPTA.b - SAPTA.a) return; SAPTA = { a: a, b: a + n, mod: n === 0 ? "gun" : n === 364 && SAPTA.mod === "yil" ? "yil" : "ozel" }; anaCiz(); haliIsaret(); }
     v.onpointermove = function (e) {
       if (!t) return; var g = g_(e); if (t.k === "?") { if (Math.abs(g - t.g) < .6) return; t.k = g < t.g ? "a" : "b"; }
       if (t.k === "p") kay(t.a + g - t.g, t.n); else if (t.k === "a") ayarla(Math.max(0, Math.min(SAPTA.b, g)), SAPTA.b); else ayarla(SAPTA.a, Math.min(N - 1, Math.max(SAPTA.a, g - 1)));
@@ -366,9 +373,10 @@
     $("t0").min = $("t1").min = iso(0); $("t0").max = $("t1").max = iso(N - 1);
     hepsi(true); oyunYeni(N - 4); fircaKur();
     $("onceki").onclick = function () { adim(-1); }; $("sonraki").onclick = function () { adim(1); };
-    document.querySelectorAll("#aralik button").forEach(function (b) { b.onclick = function () { var r = b.dataset.r; if (coz && EN[coz] > { gun: 1, hafta: 7, ay: 28, yil: 365 }[r]) coz = null; donemSec(r, SAPTA.b); }; });
+    document.querySelectorAll("#aralik button").forEach(function (b) { b.onclick = function () { var r = b.dataset.r; if (r === "ozel") return ayarla(SAPTA.a, SAPTA.b, r); if (coz && EN[coz] > { gun: 1, hafta: 7, ay: 28, yil: 365 }[r]) coz = null; donemSec(r, SAPTA.b); }; });
     document.querySelectorAll("#cozunurluk button").forEach(function (b) { b.onclick = function () { cozSec(b.dataset.c); }; });
-    $("t0").onchange = function () { if (this.value) { var a = idx(this.value); ayarla(a, Math.max(a, SAPTA.b)); } }; $("t1").onchange = function () { if (this.value) { var b = idx(this.value); ayarla(Math.min(SAPTA.a, b), b); } };
+    function sinir(v) { return Math.max(0, Math.min(N - 1, idx(v))); }
+    $("t0").onchange = function () { if (this.value) bastan(sinir(this.value)); }; $("t1").onchange = function () { if (this.value) sondan(sinir(this.value)); };
     $("naif-ac").onclick = function () { naif = !naif; this.setAttribute("aria-pressed", String(naif)); naifYaz(); anaCiz(); };
     $("dil").onclick = function () { var y = T("en", "tr"); dilKur(y); try { localStorage.setItem("ptf-dil", y); } catch (e) {} try { history.replaceState(null, "", (y === "en" ? "?lang=en" : location.pathname) + location.hash); } catch (e) {} hepsi(); var g = O.g, a = O.a, ac = O.acik; oyunYeni(g); O.a = a; if (ac) { O.oyun--; if (O.yen) O.galip--; goster(); } else oyunCiz(); };
     var sv = $("oyun-grafik"), bas = false;

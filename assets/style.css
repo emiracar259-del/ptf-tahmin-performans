@@ -43,8 +43,8 @@ section,header{scroll-margin-top:84px}
 .ayr{display:grid;gap:4px;justify-items:start}.ayr>span,.ayr>label{font-size:14px;font-weight:650;color:var(--soluk)}.ayr .secim{margin-top:0}
 .ayarlar{display:flex;flex-wrap:wrap;gap:10px 20px}.ayarlar button{font-size:15px;min-height:40px;padding:6px 12px}
 .mavi .ayr>span,.mavi .ayr>label{color:inherit}.secim small{font-size:13px;font-weight:500;opacity:.85}#boy button{white-space:nowrap}
-.olcu{display:flex;flex-wrap:wrap;gap:4px 32px;align-items:baseline;margin-top:14px}.olcu b{font-size:21px;font-weight:800;white-space:nowrap}.donem{color:var(--soluk);font-size:15.5px;flex:1 1 320px}
-.lejant{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:10px;font-size:15.5px}.lejant>span,.lejant button{display:inline-flex;align-items:center;gap:9px}
+.olcu{display:flex;flex-wrap:wrap;gap:4px 32px;align-items:baseline;margin-top:10px}.olcu b{font-size:21px;font-weight:800;white-space:nowrap}.donem{color:var(--soluk);font-size:15.5px;flex:1 1 320px}
+.lejant{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:6px;font-size:15.5px}.lejant>span,.lejant button{display:inline-flex;align-items:center;gap:9px}
 .lejant i{width:26px;height:0;border-top:4px solid var(--ink)}.lejant .lm{border-color:var(--model)}.lejant .ln{border-top:3px dashed var(--naif)}
 .lejant button{border-width:1.5px;min-height:38px;padding:4px 14px}.lejant button[aria-pressed=true]{background:var(--yuzey);box-shadow:inset 0 0 0 1px var(--ink)}
 .lejant small,.firca-not{font-size:14px;color:var(--soluk)}
@@ -54,6 +54,7 @@ section,header{scroll-margin-top:84px}
 .iz.g{stroke:var(--ink)}.iz.m{stroke:var(--model)}.iz.n{stroke:var(--soluk);stroke-width:2;stroke-dasharray:5 5}.iz.nf{stroke:var(--naif);stroke-width:2.4;stroke-dasharray:6 5}.iz.s{stroke:var(--siz)}
 .alan{fill:var(--model);opacity:.13}
 .eks{stroke:var(--cizgi);stroke-width:1}.tav{fill:none;stroke:#d9705c;stroke-width:1.8;stroke-dasharray:3 5}.ince .iz{stroke-width:1.1}.ince .iz.m{stroke-opacity:.75}.kovasec{fill:var(--model);opacity:.1}
+#grafik{scroll-margin-top:76px}#ana-grafik{height:clamp(230px,min(34vw,100svh - 352px),400px);margin-top:4px}
 .firca-kap{margin-top:14px}#firca{display:block;width:100%;height:64px;background:var(--yuzey);border-radius:6px;touch-action:none;cursor:grab;user-select:none}
 #firca .fa{fill:#b9bdb8}#firca .fp{fill:#ffdc4a;fill-opacity:.42;stroke:#535a64;stroke-width:2}#firca .fk{fill:#535a64;cursor:ew-resize}#firca text{font-size:12px;fill:var(--soluk)}
 .tarih{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:15px}.firca-not{display:block;margin-top:8px}.tarih label{display:flex;align-items:center;gap:8px}
@@ -114,7 +115,7 @@ details{margin-top:26px;max-width:86ch}summary{cursor:pointer;font-weight:700;pa
 .muhurler h3{font-size:21px}
 .dort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px;margin:26px 0 12px}.dort p{margin-top:6px;font-size:16px}
 footer h2{max-width:24ch}footer p{margin-top:14px}footer .dugmeler a:not(.koyu){padding-inline:6px}footer .dugmeler{margin-top:20px;align-items:center}
-@media(max-width:1180px){.cubuk nav{flex-wrap:wrap;padding:6px 8px 6px 14px;gap:0 14px}.bolum{order:3;flex:1 0 100%;margin-inline:-6px;padding-bottom:2px}section,header{scroll-margin-top:118px}.ust{padding-top:150px}}
+@media(max-width:1180px){#grafik{scroll-margin-top:112px}.cubuk nav{flex-wrap:wrap;padding:6px 8px 6px 14px;gap:0 14px}.bolum{order:3;flex:1 0 100%;margin-inline:-6px;padding-bottom:2px}section,header{scroll-margin-top:118px}.ust{padding-top:150px}}
 @media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.dort{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){body{font-size:16px}.bulgu,.bat,.dort{grid-template-columns:minmax(0,1fr)}.merdiven li{grid-template-columns:minmax(0,1fr)}.skor div{grid-template-columns:88px minmax(0,1fr) 78px}
 .ust{background-position:58% 62%;padding-bottom:170px}.ust::before{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.84) 62%,rgba(255,255,255,.1))}.giris p{font-size:17px}.kart{width:calc(100vw - 16px);padding:14px}.ayarlar,.ayarlar .ayr,.ayarlar .secim{width:100%}.ayarlar .secim button{flex:1 1 auto;padding-inline:4px;font-size:14.5px}#boy small{display:block}
